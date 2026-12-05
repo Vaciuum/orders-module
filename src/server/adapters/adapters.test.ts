@@ -38,15 +38,32 @@ test("REST and RPC answer the same operation with the same JSON", async () => {
 	)
 })
 
-test("invalid input: 400 over REST, a readable reason over RPC", async () => {
-	const input = {
-		email: "anna@example.com",
-		items: [{ productId: "prd_chair", quantity: -1 }],
+for (const quantity of [-1, 1.5, 2 ** 31]) {
+	test(`quantity ${quantity}: 400 over REST, a readable reason over RPC`, async () => {
+		const input = {
+			email: "anna@example.com",
+			items: [{ productId: "prd_chair", quantity }],
+		}
+		const response = await rest("/quote", input)
+		assert.equal(response.status, 400)
+		assert.match((await response.json()).error, /items\[0\]\.quantity/)
+		await assert.rejects(remote().quoteOrder(input), /items\[0\]\.quantity/)
+	})
+}
+
+test("the order in the path wins over one in the body", async () => {
+	await given.customer()
+	await given.product()
+	const order = await given.order()
+	const body = {
+		orderId: "00000000-0000-4000-8000-000000000000",
+		paymentMethod: "4242",
+		idempotencyKey: crypto.randomUUID(),
 	}
-	const response = await rest("/quote", input)
-	assert.equal(response.status, 400)
-	assert.match((await response.json()).error, /items\[0\]\.quantity/)
-	await assert.rejects(remote().quoteOrder(input), /items\[0\]\.quantity/)
+	assert.equal(
+		(await (await rest(`/orders/${order.id}/payments`, body)).json()).id,
+		order.id,
+	)
 })
 
 test("a refusal: 409 over REST, its message over RPC", async () => {

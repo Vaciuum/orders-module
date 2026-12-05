@@ -15,7 +15,7 @@ export function rest() {
 	for (const { method, path, call } of Object.values(operations)) {
 		router[method](path, async (request, response) => {
 			response.json(
-				await call({ ...request.query, ...request.params, ...request.body }),
+				await call({ ...request.query, ...request.body, ...request.params }),
 			)
 		})
 	}
