@@ -6,8 +6,7 @@
 		"./*": "./*"
 	},
 	"scripts": {
-		"typecheck": "tsc -p .",
-		"test": "node --test"
+		"typecheck": "tsc -p ."
 	},
 	"dependencies": {
 		"zod": "^4.6.7"

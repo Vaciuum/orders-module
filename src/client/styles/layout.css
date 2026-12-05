@@ -1,0 +1,46 @@
+/* Mobile first: one column; from 48rem the shop and the order page sit side by side. */
+.header {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.5rem;
+	justify-content: space-between;
+	align-items: center;
+	padding: 0.75rem 1rem;
+	background: white;
+	border-bottom: 1px solid var(--line);
+}
+.header nav {
+	display: flex;
+	gap: 1rem;
+	font-weight: 600;
+}
+.who {
+	margin: 0;
+	color: var(--muted);
+	overflow-wrap: anywhere;
+}
+.narrow {
+	max-width: 24rem;
+	margin: 15vh auto;
+	display: grid;
+	gap: 0.75rem;
+}
+.shop,
+.columns {
+	display: grid;
+	gap: 1rem;
+}
+@media (min-width: 48rem) {
+	.shop {
+		grid-template-columns: 1fr 22rem;
+		align-items: start;
+	}
+	.cart {
+		position: sticky;
+		top: 1rem;
+	}
+	.columns {
+		grid-template-columns: 1fr 1fr;
+		align-items: start;
+	}
+}

@@ -3,10 +3,13 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
+		"dev": "vite",
+		"build": "vite build",
 		"typecheck": "tsc -p ."
 	},
 	"dependencies": {
 		"@e280/renraku": "0.6.0-28",
+		"@orders/lib": "*",
 		"@orders/shared": "*",
 		"react": "19.3.1",
 		"react-dom": "19.3.1"

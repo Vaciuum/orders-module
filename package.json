@@ -12,7 +12,10 @@
 		"src/client"
 	],
 	"scripts": {
-		"check": "biome check && npm run typecheck --workspaces && npm test --workspaces --if-present"
+		"setup": "docker compose up -d --wait && npm run migrate -w @orders/server && npm run seed -w @orders/server",
+		"dev": "concurrently -k -n api,expiry,email,web -c blue,magenta,green,cyan \"npm run api -w @orders/server\" \"npm run expiry -w @orders/server\" \"npm run notifications -w @orders/server\" \"npm run dev -w @orders/client\"",
+		"test": "npm test --workspaces --if-present",
+		"check": "biome check && npm run typecheck --workspaces && npm test"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.10",

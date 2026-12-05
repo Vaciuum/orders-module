@@ -1,0 +1,77 @@
+.orders,
+.activity {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: 0.5rem;
+}
+.orders a {
+	display: grid;
+	gap: 0.25rem;
+}
+.activity {
+	margin-top: 1rem;
+	font-size: 0.9rem;
+	color: var(--muted);
+}
+.pay,
+.refund {
+	display: grid;
+	gap: 0.75rem;
+}
+.deadline {
+	color: var(--warn);
+	font-weight: 600;
+}
+.totals {
+	margin: 0;
+	display: grid;
+	gap: 0.25rem;
+}
+.totals div {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+}
+.totals dd {
+	margin: 0;
+	font-variant-numeric: tabular-nums;
+}
+.totals .rule {
+	border-top: 1px solid var(--line);
+	padding-top: 0.5rem;
+	margin-top: 0.25rem;
+}
+.totals .total {
+	font-weight: 700;
+	font-size: 1.1rem;
+}
+.badges {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-bottom: 0.5rem;
+}
+.badge {
+	padding: 0.15rem 0.6rem;
+	border-radius: 999px;
+	background: var(--line);
+	font-size: 0.85rem;
+	font-weight: 600;
+}
+.badge.paid,
+.badge.completed {
+	background: #dcfae6;
+	color: var(--good);
+}
+.badge.expired,
+.badge.abandoned {
+	background: #fee4e2;
+	color: var(--bad);
+}
+.badge.unpaid,
+.badge.pending {
+	background: #fef0c7;
+	color: var(--warn);
+}

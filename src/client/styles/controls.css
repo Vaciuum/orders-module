@@ -1,0 +1,44 @@
+button {
+	min-height: 2.75rem;
+	padding: 0 1rem;
+	border: 0;
+	border-radius: 0.5rem;
+	background: var(--accent);
+	color: white;
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+button:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+button.secondary {
+	background: white;
+	color: var(--bad);
+	border: 1px solid var(--bad);
+}
+button.link {
+	min-height: auto;
+	padding: 0;
+	background: none;
+	color: var(--accent);
+	text-decoration: underline;
+	font-weight: inherit;
+}
+button.pick {
+	margin-right: 1rem;
+}
+input {
+	width: 100%;
+	min-height: 2.75rem;
+	padding: 0 0.75rem;
+	border: 1px solid var(--line);
+	border-radius: 0.5rem;
+	font: inherit;
+}
+label {
+	display: grid;
+	gap: 0.25rem;
+	font-weight: 600;
+}
