@@ -1,0 +1,12 @@
+{
+	"name": "@orders/lib",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./*": "./*"
+	},
+	"scripts": {
+		"typecheck": "tsc -p .",
+		"test": "node --test"
+	}
+}

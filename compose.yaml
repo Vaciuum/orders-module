@@ -1,0 +1,21 @@
+name: fena-orders
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: orders
+      POSTGRES_PASSWORD: orders
+      POSTGRES_DB: orders
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./docker/create-test-database.sql:/docker-entrypoint-initdb.d/create-test-database.sql
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orders -d orders_test"]
+      interval: 1s
+      retries: 60
+
+volumes:
+  postgres-data:
