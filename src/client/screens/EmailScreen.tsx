@@ -1,3 +1,4 @@
+import { email as emailRule } from "@orders/shared/schemas/email.ts"
 import { type FormEvent, useState } from "react"
 import { api } from "../api.ts"
 import { reason } from "../app/reason.ts"
@@ -9,7 +10,7 @@ export function EmailScreen({ onEnter }: { onEnter: (email: string) => void }) {
 	const enter = async (event: FormEvent) => {
 		event.preventDefault()
 		await api.listProducts({ email }).then(
-			() => onEnter(email),
+			() => onEnter(emailRule.parse(email)),
 			(failure) => setError(reason(failure)),
 		)
 	}

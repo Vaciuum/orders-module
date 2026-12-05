@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from "react"
 import type { useCart } from "../app/useCart.ts"
 
+/** The coupon to quote with; the totals show whether it applies. */
 export function CouponField({ cart }: { cart: ReturnType<typeof useCart> }) {
 	const [code, setCode] = useState(cart.couponCode)
 	const apply = (event: FormEvent) => {
@@ -14,9 +15,7 @@ export function CouponField({ cart }: { cart: ReturnType<typeof useCart> }) {
 				value={code}
 				onChange={(event) => setCode(event.target.value)}
 			/>
-			<button type="submit">
-				{cart.couponCode && cart.couponCode === code ? "Applied" : "Apply"}
-			</button>
+			<button type="submit">Apply</button>
 		</form>
 	)
 }
