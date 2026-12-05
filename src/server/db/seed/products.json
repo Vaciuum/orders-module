@@ -1,0 +1,56 @@
+[
+	{
+		"id": "prd_oak_chair",
+		"name": "Oak dining chair",
+		"shortDescription": "Solid oak, oiled finish.",
+		"inStock": 6,
+		"allowSellingWhenOutOfStock": false,
+		"category": "furniture",
+		"priceList": { "gbpMinor": 8900, "eurMinor": 10400 }
+	},
+	{
+		"id": "prd_sofa",
+		"name": "Three-seat sofa",
+		"shortDescription": "Made to order: orders are taken when stock runs out.",
+		"inStock": 1,
+		"allowSellingWhenOutOfStock": true,
+		"category": "furniture",
+		"priceList": { "gbpMinor": 74900, "eurMinor": 87900 }
+	},
+	{
+		"id": "prd_desk_lamp",
+		"name": "Desk lamp",
+		"shortDescription": "The last one in stock.",
+		"inStock": 1,
+		"allowSellingWhenOutOfStock": false,
+		"category": "electronics",
+		"priceList": { "gbpMinor": 3450, "eurMinor": 3999 }
+	},
+	{
+		"id": "prd_headphones",
+		"name": "Wireless headphones",
+		"shortDescription": "Sold in the UK only, so priced in pounds only.",
+		"inStock": 12,
+		"allowSellingWhenOutOfStock": false,
+		"category": "electronics",
+		"priceList": { "gbpMinor": 12999 }
+	},
+	{
+		"id": "prd_bookshelf",
+		"name": "Walnut bookshelf",
+		"shortDescription": "Sold out.",
+		"inStock": 0,
+		"allowSellingWhenOutOfStock": false,
+		"category": "furniture",
+		"priceList": { "gbpMinor": 21900, "eurMinor": 24900 }
+	},
+	{
+		"id": "prd_gift_wrap",
+		"name": "Gift wrapping",
+		"shortDescription": "Has no category, so only whole-order coupons apply.",
+		"inStock": 100,
+		"allowSellingWhenOutOfStock": true,
+		"category": null,
+		"priceList": { "gbpMinor": 450, "eurMinor": 500 }
+	}
+]

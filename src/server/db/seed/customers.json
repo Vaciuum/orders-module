@@ -1,0 +1,64 @@
+[
+	{
+		"id": "cus_anna",
+		"name": "Anna Murphy",
+		"email": "anna@example.ie",
+		"deliveryCountry": "IE",
+		"orderCurrency": "EUR",
+		"completedOrdersCount": 0,
+		"abandonedOrdersCount": 0,
+		"discountCoupons": [
+			{
+				"code": "WELCOME10",
+				"expired": false,
+				"discountPercentage": 10,
+				"category": null
+			},
+			{
+				"code": "SOFA15",
+				"expired": false,
+				"discountPercentage": 15,
+				"category": "furniture"
+			},
+			{
+				"code": "SPRING20",
+				"expired": true,
+				"discountPercentage": 20,
+				"category": null
+			}
+		]
+	},
+	{
+		"id": "cus_ben",
+		"name": "Ben Carter",
+		"email": "ben@example.co.uk",
+		"deliveryCountry": "GB",
+		"orderCurrency": "GBP",
+		"completedOrdersCount": 2,
+		"abandonedOrdersCount": 1,
+		"discountCoupons": [
+			{
+				"code": "WELCOME10",
+				"expired": false,
+				"discountPercentage": 10,
+				"category": null
+			},
+			{
+				"code": "TECH12.5",
+				"expired": false,
+				"discountPercentage": 12.5,
+				"category": "electronics"
+			}
+		]
+	},
+	{
+		"id": "cus_chloe",
+		"name": "Chloé Martin",
+		"email": "chloe@example.com",
+		"deliveryCountry": "GB",
+		"orderCurrency": "EUR",
+		"completedOrdersCount": 0,
+		"abandonedOrdersCount": 0,
+		"discountCoupons": []
+	}
+]
