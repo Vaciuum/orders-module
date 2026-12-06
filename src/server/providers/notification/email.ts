@@ -9,8 +9,6 @@ export const email: Sender = {
 	async send({ to, subject, body, dedupeKey }) {
 		if (Math.random() < failureRate)
 			throw new Error("Simulated temporary email failure")
-		console.log(
-			`\nTo: ${to} [${dedupeKey}]\nSubject: ${subject}\n\n${body}\n`,
-		)
+		console.log(`\nTo: ${to} [${dedupeKey}]\nSubject: ${subject}\n\n${body}\n`)
 	},
 }
