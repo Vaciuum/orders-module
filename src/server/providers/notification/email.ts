@@ -10,7 +10,7 @@ export const email: Sender = {
 		if (Math.random() < failureRate)
 			throw new Error("Simulated temporary email failure")
 		console.log(
-			`\n✉️  To: ${to} [${dedupeKey}]\nSubject: ${subject}\n\n${body}\n`,
+			`\nTo: ${to} [${dedupeKey}]\nSubject: ${subject}\n\n${body}\n`,
 		)
 	},
 }
