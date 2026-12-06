@@ -48,11 +48,7 @@
 							"options": {
 								"patterns": [
 									{
-										"group": [
-											"@orders/server",
-											"@orders/server/**",
-											"**/server/**"
-										],
+										"group": ["**/server/**"],
 										"message": "The client never imports the server."
 									}
 								]
@@ -72,14 +68,7 @@
 							"options": {
 								"patterns": [
 									{
-										"group": [
-											"@orders/server",
-											"@orders/server/**",
-											"@orders/client",
-											"@orders/client/**",
-											"**/server/**",
-											"**/client/**"
-										],
+										"group": ["**/server/**", "**/client/**"],
 										"message": "shared imports neither the server nor the client."
 									}
 								]
@@ -100,8 +89,7 @@
 								"patterns": [
 									{
 										"group": [
-											"@orders/*",
-											"@orders/*/**",
+											"#shared/*",
 											"**/server/**",
 											"**/client/**",
 											"**/shared/**"

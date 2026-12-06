@@ -1,5 +1,5 @@
-import type { Quote } from "@orders/shared/views/Quote.ts"
 import { sql } from "kysely"
+import type { Quote } from "#shared/views/Quote.ts"
 import type { Database } from "../../db/Database.ts"
 import { policy } from "../../policy.ts"
 

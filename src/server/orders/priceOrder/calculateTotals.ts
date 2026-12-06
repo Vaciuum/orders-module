@@ -1,5 +1,5 @@
-import { percentOf } from "@orders/lib/percentOf.ts"
-import type { Quote } from "@orders/shared/views/Quote.ts"
+import { percentOf } from "#lib/percentOf.ts"
+import type { Quote } from "#shared/views/Quote.ts"
 import { subtotalOf } from "./subtotalOf.ts"
 import { vatRateFor } from "./vatRateFor.ts"
 

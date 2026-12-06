@@ -1,5 +1,5 @@
-import type { OrderView } from "@orders/shared/views/OrderView.ts"
 import { useCallback } from "react"
+import type { OrderView } from "#shared/views/OrderView.ts"
 import { api } from "../api.ts"
 import type { ScreenProps } from "../app/ScreenProps.ts"
 import { useEvery } from "../app/useEvery.ts"

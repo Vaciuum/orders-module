@@ -5,22 +5,45 @@
 	"engines": {
 		"node": ">=25"
 	},
-	"workspaces": [
-		"src/lib",
-		"src/shared",
-		"src/server",
-		"src/client"
-	],
+	"imports": {
+		"#lib/*": "./src/lib/*",
+		"#shared/*": "./src/shared/*"
+	},
 	"scripts": {
-		"setup": "docker compose up -d --wait && npm run migrate -w @orders/server && npm run seed -w @orders/server",
-		"dev": "concurrently -k -n api,expiry,email,web -c blue,magenta,green,cyan \"npm run api -w @orders/server\" \"npm run expiry -w @orders/server\" \"npm run notifications -w @orders/server\" \"npm run dev -w @orders/client\"",
-		"test": "npm test --workspaces --if-present",
-		"check": "biome check && npm run typecheck --workspaces && npm test"
+		"setup": "docker compose up -d --wait && npm run migrate && npm run seed",
+		"dev": "concurrently -k -n api,expiry,email,web -c blue,magenta,green,cyan \"npm run api\" \"npm run expiry\" \"npm run notifications\" \"npm run web\"",
+		"api": "node --env-file=.env src/server/api.ts",
+		"expiry": "node --env-file=.env src/server/workers/expiry.ts",
+		"notifications": "node --env-file=.env src/server/workers/notifications.ts",
+		"web": "vite",
+		"build": "vite build",
+		"migrate": "node --env-file=.env src/server/db/migrate.ts",
+		"seed": "node --env-file=.env src/server/db/seed.ts",
+		"codegen": "kysely-codegen --env-file .env --dialect postgres --camel-case --type-mapping '{\"int8\":\"number\"}' --out-file src/server/db/schema/database.ts",
+		"test": "node --env-file=.env.test src/server/db/migrate.ts && node --env-file=.env.test --test --test-concurrency=1",
+		"typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.client.json",
+		"check": "biome check && npm run typecheck && npm test"
+	},
+	"dependencies": {
+		"@e280/renraku": "0.6.0-28",
+		"express": "5.3.0",
+		"kysely": "0.29.9",
+		"pg": "8.23.1",
+		"zod": "4.6.7"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.10",
+		"@types/express": "^5.0.6",
 		"@types/node": "^26.6.11",
+		"@types/pg": "^8.23.1",
+		"@types/react": "^19.3.3",
+		"@types/react-dom": "^19.3.0",
+		"@vitejs/plugin-react": "^6.3.1",
 		"concurrently": "^10.1.0",
-		"typescript": "^7.0.2"
+		"kysely-codegen": "^0.20.0",
+		"react": "19.3.1",
+		"react-dom": "19.3.1",
+		"typescript": "^7.0.2",
+		"vite": "^8.4.1"
 	}
 }

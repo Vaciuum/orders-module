@@ -1,7 +1,7 @@
-import { named } from "@orders/lib/named.ts"
-import { requiredEnv } from "@orders/lib/requiredEnv.ts"
-import type { payInput } from "@orders/shared/schemas/payInput.ts"
 import type { z } from "zod"
+import { named } from "#lib/named.ts"
+import { requiredEnv } from "#lib/requiredEnv.ts"
+import type { payInput } from "#shared/schemas/payInput.ts"
 import { paymentProviders } from "../../providers/payment.ts"
 import type { Settlement } from "../settle/Settlement.ts"
 

@@ -1,4 +1,4 @@
-import type { ProductView } from "@orders/shared/views/ProductView.ts"
+import type { ProductView } from "#shared/views/ProductView.ts"
 import { db } from "../db/connection.ts"
 import { customerByEmail } from "../db/functions/customerByEmail.ts"
 import { productsIn } from "../db/functions/productsIn.ts"

@@ -1,5 +1,5 @@
-import type { createOrderInput } from "@orders/shared/schemas/createOrderInput.ts"
 import type { z } from "zod"
+import type { createOrderInput } from "#shared/schemas/createOrderInput.ts"
 import { db } from "../db/connection.ts"
 import type { Database } from "../db/Database.ts"
 import { customerByEmail } from "../db/functions/customerByEmail.ts"

@@ -1,4 +1,4 @@
-import { named } from "@orders/lib/named.ts"
+import { named } from "#lib/named.ts"
 import type { Database } from "../../db/Database.ts"
 import { viewOrder } from "../viewOrder.ts"
 import type { claimDue } from "./claimDue.ts"

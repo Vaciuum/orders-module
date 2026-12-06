@@ -1,4 +1,4 @@
-import type { OrderView } from "@orders/shared/views/OrderView.ts"
+import type { OrderView } from "#shared/views/OrderView.ts"
 import { useNow } from "../app/useNow.ts"
 import { config } from "../config.ts"
 

@@ -1,5 +1,5 @@
-import { iso } from "@orders/lib/iso.ts"
-import type { OrderView } from "@orders/shared/views/OrderView.ts"
+import { iso } from "#lib/iso.ts"
+import type { OrderView } from "#shared/views/OrderView.ts"
 import { actionsFor } from "../transition/actionsFor.ts"
 import { orderStatusOf } from "../transition/orderStatusOf.ts"
 import type { readOrder } from "./readOrder.ts"

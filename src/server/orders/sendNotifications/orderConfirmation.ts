@@ -1,5 +1,5 @@
-import { formatMoney } from "@orders/lib/formatMoney.ts"
-import type { OrderView } from "@orders/shared/views/OrderView.ts"
+import { formatMoney } from "#lib/formatMoney.ts"
+import type { OrderView } from "#shared/views/OrderView.ts"
 import { policy } from "../../policy.ts"
 
 /** The confirmation email: every line, the discount, VAT and the total paid. */

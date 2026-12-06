@@ -12,5 +12,6 @@
 		"skipLibCheck": true,
 		"types": ["node"],
 		"resolveJsonModule": true
-	}
+	},
+	"include": ["src/server", "src/lib", "src/shared"]
 }

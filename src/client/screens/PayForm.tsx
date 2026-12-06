@@ -1,5 +1,5 @@
-import type { OrderView } from "@orders/shared/views/OrderView.ts"
 import { type FormEvent, useState } from "react"
+import type { OrderView } from "#shared/views/OrderView.ts"
 import { api } from "../api.ts"
 import { money } from "../app/money.ts"
 import { testCards } from "../app/testCards.ts"

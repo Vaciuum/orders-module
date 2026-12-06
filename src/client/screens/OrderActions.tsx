@@ -1,5 +1,5 @@
-import { named } from "@orders/lib/named.ts"
-import type { OrderView } from "@orders/shared/views/OrderView.ts"
+import { named } from "#lib/named.ts"
+import type { OrderView } from "#shared/views/OrderView.ts"
 import { PayForm } from "./PayForm.tsx"
 import { RefundButton } from "./RefundButton.tsx"
 

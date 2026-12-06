@@ -1,5 +1,5 @@
-import { email as emailRule } from "@orders/shared/schemas/email.ts"
 import { type FormEvent, useState } from "react"
+import { email as emailRule } from "#shared/schemas/email.ts"
 import { api } from "../api.ts"
 import { reason } from "../app/reason.ts"
 

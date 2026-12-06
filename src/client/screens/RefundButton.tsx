@@ -1,4 +1,4 @@
-import type { OrderView } from "@orders/shared/views/OrderView.ts"
+import type { OrderView } from "#shared/views/OrderView.ts"
 import { api } from "../api.ts"
 import { useAction } from "../app/useAction.ts"
 import { useIntentKey } from "../app/useIntentKey.ts"

@@ -1,5 +1,5 @@
-import { percentOf } from "@orders/lib/percentOf.ts"
 import type { Selectable } from "kysely"
+import { percentOf } from "#lib/percentOf.ts"
 import type { Database } from "../../db/Database.ts"
 import type { Coupons } from "../../db/schema/database.ts"
 import { Refusal } from "../../Refusal.ts"

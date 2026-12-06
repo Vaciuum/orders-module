@@ -1,5 +1,5 @@
-import { iso } from "@orders/lib/iso.ts"
-import type { OrderSummary } from "@orders/shared/views/OrderSummary.ts"
+import { iso } from "#lib/iso.ts"
+import type { OrderSummary } from "#shared/views/OrderSummary.ts"
 import { db } from "../db/connection.ts"
 import { customerByEmail } from "../db/functions/customerByEmail.ts"
 import { ordersOf } from "../db/functions/ordersOf.ts"

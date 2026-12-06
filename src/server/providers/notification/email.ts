@@ -1,4 +1,4 @@
-import { requiredEnv } from "@orders/lib/requiredEnv.ts"
+import { requiredEnv } from "#lib/requiredEnv.ts"
 import type { Sender } from "../Sender.ts"
 
 /** The share of sends that fail on purpose, to show retries working. */

@@ -1,4 +1,4 @@
-import type { ProductView } from "@orders/shared/views/ProductView.ts"
+import type { ProductView } from "#shared/views/ProductView.ts"
 import { money } from "../app/money.ts"
 
 type Props = {

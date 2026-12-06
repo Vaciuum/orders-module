@@ -1,4 +1,4 @@
-import { requiredEnv } from "@orders/lib/requiredEnv.ts"
+import { requiredEnv } from "#lib/requiredEnv.ts"
 import { app } from "./app.ts"
 
 const port = Number(requiredEnv("API_PORT"))

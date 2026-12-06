@@ -1,4 +1,4 @@
-import type { ProductView } from "@orders/shared/views/ProductView.ts"
+import type { ProductView } from "#shared/views/ProductView.ts"
 import type { useCart } from "../app/useCart.ts"
 
 type Props = { cart: ReturnType<typeof useCart>; products: ProductView[] }

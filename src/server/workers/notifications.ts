@@ -1,4 +1,4 @@
-import { every } from "@orders/lib/every.ts"
+import { every } from "#lib/every.ts"
 import { orders } from "../orders.ts"
 import { policy } from "../policy.ts"
 import { senders } from "../providers/notification.ts"

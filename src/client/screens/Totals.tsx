@@ -1,4 +1,4 @@
-import type { Quote } from "@orders/shared/views/Quote.ts"
+import type { Quote } from "#shared/views/Quote.ts"
 import { money } from "../app/money.ts"
 
 /** Lines, discount, VAT and total: the same view for a cart's quote and a placed order. */

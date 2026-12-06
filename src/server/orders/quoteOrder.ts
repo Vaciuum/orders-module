@@ -1,5 +1,5 @@
-import type { quoteInput } from "@orders/shared/schemas/quoteInput.ts"
 import type { z } from "zod"
+import type { quoteInput } from "#shared/schemas/quoteInput.ts"
 import { db } from "../db/connection.ts"
 import { customerByEmail } from "../db/functions/customerByEmail.ts"
 import { priceOrder } from "./priceOrder.ts"

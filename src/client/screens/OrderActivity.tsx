@@ -1,4 +1,4 @@
-import type { OrderView } from "@orders/shared/views/OrderView.ts"
+import type { OrderView } from "#shared/views/OrderView.ts"
 
 const when = (moment: string) => new Date(moment).toLocaleString()
 

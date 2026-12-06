@@ -1,6 +1,6 @@
-import { requiredEnv } from "@orders/lib/requiredEnv.ts"
 import { CamelCasePlugin, Kysely, PostgresDialect } from "kysely"
 import pg from "pg"
+import { requiredEnv } from "#lib/requiredEnv.ts"
 import type { DB } from "./schema/database.ts"
 
 // Money and counts are bigint in Postgres and whole numbers in JavaScript.

@@ -1,4 +1,4 @@
-import { named } from "@orders/lib/named.ts"
+import { named } from "#lib/named.ts"
 import { db } from "../db/connection.ts"
 import type { Sender } from "../providers/Sender.ts"
 import { claimDue } from "./sendNotifications/claimDue.ts"
