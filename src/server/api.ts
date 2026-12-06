@@ -1,5 +1,5 @@
 import { requiredEnv } from "#lib/requiredEnv.ts"
-import { app } from "./app.ts"
+import { app } from "./api/app.ts"
 
 const port = Number(requiredEnv("API_PORT"))
 app.listen(port, () =>

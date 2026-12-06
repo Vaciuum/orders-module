@@ -1,9 +1,9 @@
 import express, { type ErrorRequestHandler } from "express"
 import { operations } from "../operations.ts"
-import { userFacing } from "./userFacing.ts"
+import { clientError } from "./clientError.ts"
 
 const answerError: ErrorRequestHandler = (error, _request, response, _next) => {
-	const visible = userFacing(error)
+	const visible = clientError(error)
 	response
 		.status(visible?.status ?? 500)
 		.json({ error: visible?.message ?? "Something went wrong" })

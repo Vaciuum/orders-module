@@ -12,7 +12,7 @@ import { operation } from "./operations/operation.ts"
 import { viewOrder } from "./orders/viewOrder.ts"
 import { orders } from "./orders.ts"
 
-/** THE list clients can call. Reads compose queries; changes go to `orders`. Both adapters read this list. */
+/** THE list clients can call. Reads compose queries; changes go to `orders`. REST and RPC in api/ both read this list. */
 export const operations = {
 	listProducts: operation("get", "/products", customerInput, listProducts),
 	quoteOrder: operation("post", "/quote", quoteInput, orders.quoteOrder),

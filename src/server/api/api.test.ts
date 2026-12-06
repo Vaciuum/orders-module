@@ -3,9 +3,9 @@ import type { AddressInfo } from "node:net"
 import { after, before, test } from "node:test"
 import { httpRemote } from "@e280/renraku"
 import type { OrdersApi } from "#shared/api.ts"
-import { app } from "../app.ts"
 import { given } from "../testing/given.ts"
 import { useTestDatabase } from "../testing/useTestDatabase.ts"
+import { app } from "./app.ts"
 
 useTestDatabase()
 const server = app.listen(0)

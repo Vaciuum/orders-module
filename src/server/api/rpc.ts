@@ -1,7 +1,7 @@
 import { ExposedError, makeEndpoint } from "@e280/renraku"
 import { httpListener } from "@e280/renraku/node"
 import { operations } from "../operations.ts"
-import { userFacing } from "./userFacing.ts"
+import { clientError } from "./clientError.ts"
 
 type Call = (input: unknown) => Promise<unknown>
 
@@ -9,7 +9,7 @@ const exposing = (call: Call) => async (input: unknown) => {
 	try {
 		return await call(input)
 	} catch (error) {
-		const visible = userFacing(error)
+		const visible = clientError(error)
 		throw visible ? new ExposedError(visible.message) : error
 	}
 }
