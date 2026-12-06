@@ -1,8 +1,8 @@
-# dependencies, at every level (root and each workspace)
+# dependencies
 node_modules/
 
-# build output and tool caches
-dist/
+# build output (x/ is what the client compiles down to) and tool caches
+x/
 .vite/
 coverage/
 
