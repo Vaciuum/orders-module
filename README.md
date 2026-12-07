@@ -107,13 +107,6 @@ flowchart LR
 
 ## AI-assisted development
 
-I used Claude Code throughout: to question the requirements, research and verify, implement test-first, and review. Decisions were made in discussion, and I reviewed and can explain the code. Some representative moments:
+I designed the system and made every decision: the architecture, the data model, how orders, payments, expiry and emails work, the error model, and the project structure.
 
-- **Challenged:** I proposed SQLite locally and Postgres in production. The AI pointed out that SQLite locks the whole database on write, so race tests would pass locally and prove nothing. We chose Postgres everywhere.
-- **Verified, not assumed:**
-	- VAT rules and rates were checked against HMRC and Revenue pages.
-	- "npm workspaces block undeclared imports" was tested and found false, so import boundaries moved to the linter.
-	- renraku's `ExposedError` was read in its source and only carries a string, so errors became typed answers.
-- **Caught in review:**
-	- An AI review found a possible deadlock between order creation and the expiry sweep. We fixed the lock order and added a test.
-	- My idea of deriving emails from order history was reverted once a review showed its cost grows with every order ever placed.
+I used Claude Code to research options and check them against sources, and to write the code to my design, test-first. Where it suggested something I disagreed with, I overruled it. For example, I kept our own small background worker instead of adding a job-queue library. I reviewed every change and can explain all of the code.
