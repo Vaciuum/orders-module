@@ -182,13 +182,13 @@ I designed the system and made every decision: the architecture, the data model,
 
 I used Claude Code to research options and check them against sources, and to write the code to my design, test-first. I reviewed every change and can explain all of the code.
 
-A few of my prompts, one for each use the brief lists (spelling fixed):
+Examples (paraphrased):
 
-- **Planning:** "The client can change at any time; the truth lives in the database only." → The client sends only what the customer wants; prices, stock and times come from the server.
-- **Research:** "Please do not guess, do research." → VAT follows HMRC VAT Notice 700 (discount before VAT, round half up), and each country's rate has its start date.
-- **Implementing:** "Make sure to reuse what we have." → Emails and payment retries share one "take the next due row" step instead of two copies.
-- **Reviewing:** "What if it's a bad email? Then it would keep retrying, no?" → It would. Now an address the email service refuses is marked bounced and never retried.
-- **Catching the AI out:** it agreed to let a payment still pending at the deadline finish. I asked: "Then what is the 10-minute timer for?" → Orders expire on time, and money that arrives later is given back automatically.
-- **Pushing back:** "Why can't we write our own worker? It's a simple job." → An AI review suggested a job-queue library; I kept a small worker of our own.
-
-I also had separate AI reviews of the finished repo, and checked every finding against the code and the brief before changing anything.
+| Use               | What I asked the AI                                                                                                                 | What came of it                                                                                  |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Planning          | To treat the database as the only source of truth, since the client can change anything.                                            | The client sends only what the customer wants; prices, stock and times come from the server.     |
+| Research          | To check the VAT rules against official sources instead of assuming them.                                                           | VAT follows HMRC VAT Notice 700: discount before VAT, round half up. Each rate has a start date. |
+| Implementing      | To reuse existing code before writing anything new.                                                                                 | Emails and payment retries share one step for taking the next due job.                           |
+| Reviewing         | What happens when an email address is invalid.                                                                                      | It would have retried forever. Now a refused address is marked bounced and not retried.          |
+| Correcting the AI | It suggested letting a payment still pending at the deadline finish. I pointed out this breaks the 10-minute expiry in section 7.2. | Orders expire on time, and money that arrives later is refunded automatically.                   |
+| Pushing back      | An AI review suggested a job-queue library. I asked why a short worker of our own wouldn't do.                                      | Kept our own worker: a short loop over `SKIP LOCKED`.                                            |
