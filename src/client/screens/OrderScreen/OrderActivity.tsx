@@ -3,7 +3,8 @@ import type { OrderView } from "#shared/views/OrderView.ts"
 const when = (moment: string) => new Date(moment).toLocaleString()
 
 const emailState = (sent: OrderView["notifications"][number]) => {
-	if (sent.sentAt) return `sent ${when(sent.sentAt)}`
+	if (sent.sentAt)
+		return `sent ${when(sent.sentAt)}${sent.delivery ? `, ${sent.delivery}` : ""}`
 	return sent.lastError
 		? `retrying after ${sent.attempts} failed attempt(s): ${sent.lastError}`
 		: "queued"

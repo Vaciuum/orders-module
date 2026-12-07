@@ -2,7 +2,7 @@ import type { ProductView } from "#shared/views/ProductView.ts"
 import { db } from "../db/connection.ts"
 import { customerByEmail } from "../db/functions/customerByEmail.ts"
 import { productsIn } from "../db/functions/productsIn.ts"
-import { vatRateFor } from "../orders/common/priceOrder/vatRateFor.ts"
+import { vatRateFor } from "../orders/priceOrder/vatRateFor.ts"
 
 /** Find the customer → check we deliver to them → the products priced in their currency. */
 export async function listProducts({

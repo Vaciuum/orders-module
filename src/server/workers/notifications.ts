@@ -1,9 +1,9 @@
 import { repeatingTimer } from "#lib/repeatingTimer/repeatingTimer.ts"
-import { orders } from "../orders.ts"
+import { notifications } from "../notifications.ts"
 import { policy } from "../policy.ts"
-import { senders } from "../providers/notification.ts"
+import { senders } from "../providers/notifications/installed.ts"
 
 console.log(`notification worker started: ${Object.keys(senders).join(", ")}`)
 await repeatingTimer(policy.notificationPollEveryMs, () =>
-	orders.sendNotifications(senders),
+	notifications.sendNotifications(senders),
 )

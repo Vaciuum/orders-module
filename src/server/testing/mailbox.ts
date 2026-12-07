@@ -1,4 +1,4 @@
-import type { Message, Sender } from "../providers/Sender.ts"
+import type { Message, Sender } from "../providers/notifications/contract.ts"
 
 const sent: Message[] = []
 
@@ -6,10 +6,18 @@ const sent: Message[] = []
 export const mailbox = {
 	sent,
 	working: {
-		email: { send: async (message: Message) => void sent.push(message) },
+		email: {
+			recipientFor: ({ email }) => email,
+			send: async (message: Message) => void sent.push(message),
+			parseWebhook: () => undefined,
+		},
 	} satisfies Record<string, Sender>,
 	failing: {
-		email: { send: () => Promise.reject(new Error("mail server down")) },
+		email: {
+			recipientFor: ({ email }) => email,
+			send: () => Promise.reject(new Error("mail server down")),
+			parseWebhook: () => undefined,
+		},
 	} satisfies Record<string, Sender>,
 	empty: () => void sent.splice(0),
 }

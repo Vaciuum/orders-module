@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { operations } from "./operations.ts"
+import { clock } from "./testing/clock.ts"
 import { given } from "./testing/given.ts"
 import { useTestDatabase } from "./testing/useTestDatabase.ts"
 
@@ -34,7 +35,7 @@ test("lists the customer's own orders, newest first, with statuses as of now", a
 	const first = await given.order()
 	const second = await given.order()
 	await given.order({ email: "ben@example.com" })
-	await given.pastDeadline(first.id)
+	await clock.pastDeadline(first.id)
 	const list = await operations.listOrders.call({ email })
 	assert.ok(list.ok)
 	assert.deepEqual(

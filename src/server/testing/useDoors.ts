@@ -21,6 +21,8 @@ export function useDoors() {
 	return {
 		rest: (path: string, body?: object) =>
 			fetch(`${base()}/api${path}`, postJson(body)),
+		webhook: (path: string, body: object) =>
+			fetch(`${base()}/webhooks${path}`, postJson(body)),
 		remote: () => httpRemote<OrdersApi>(`${base()}/rpc`, { timeout: Infinity }),
 	}
 }

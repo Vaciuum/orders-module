@@ -11,10 +11,11 @@
 	},
 	"scripts": {
 		"setup": "docker compose up -d --wait && npm run migrate && npm run seed",
-		"dev": "concurrently -k -n api,expiry,email,web -c blue,magenta,green,cyan \"npm run api\" \"npm run expiry\" \"npm run notifications\" \"npm run web\"",
+		"dev": "concurrently -k -n api,expiry,email,payments,web -c blue,magenta,green,yellow,cyan \"npm run api\" \"npm run expiry\" \"npm run notifications\" \"npm run payments\" \"npm run web\"",
 		"api": "node --env-file=.env src/server/api.ts",
 		"expiry": "node --env-file=.env src/server/workers/expiry.ts",
 		"notifications": "node --env-file=.env src/server/workers/notifications.ts",
+		"payments": "node --env-file=.env src/server/workers/payments.ts",
 		"web": "vite",
 		"build": "vite build",
 		"migrate": "node --env-file=.env src/server/db/migrate.ts",

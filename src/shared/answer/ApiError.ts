@@ -9,6 +9,7 @@ export type ApiError =
 	| { code: "COUPON_EXPIRED"; coupon: string }
 	| { code: "COUPON_IN_USE"; coupon: string }
 	| { code: "COUPON_WRONG_CATEGORY"; coupon: string; category: string }
+	| { code: "PAYMENT_IN_PROGRESS" }
 	| { code: "WRONG_STATUS"; from: string; to: string; status: string }
 	| { code: "INVALID_INPUT"; fields: string[] }
 	| { code: "UNEXPECTED" }

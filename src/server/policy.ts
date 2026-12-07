@@ -5,8 +5,11 @@ export const policy = {
 	orderExpiryMs: 10 * 60_000,
 	expirySweepEveryMs: 60_000,
 	notificationPollEveryMs: 1_000,
-	notificationMaxAttempts: 5,
 	notificationFirstRetryMs: 5_000,
+	notificationLongestRetryMs: 10 * 60_000,
+	paymentRetryEveryMs: 5_000,
+	paymentFirstRetryMs: 10_000,
+	paymentLongestRetryMs: 10 * 60_000,
 	messageLocale: "en-GB",
 	/** Standard VAT by delivery country: countries we are registered in. */
 	vatRates: {

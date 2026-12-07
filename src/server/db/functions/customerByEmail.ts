@@ -1,5 +1,5 @@
 import { sql } from "kysely"
-import { Refusal } from "../../orders/common/Refusal.ts"
+import { Refusal } from "../../orders/Refusal.ts"
 import type { Database } from "../Database.ts"
 
 /** The customer with this email, with the database clock's `now`; `lock` holds the row. */

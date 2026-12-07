@@ -12,14 +12,17 @@ Needs Node.js 26 or newer and Docker.
 npm install
 cp .env.example .env
 npm run setup     # Postgres in Docker (port 5433), migrations, seed data
-npm run dev       # API :3000, web app :5173, expiry worker, email worker
+npm run dev       # API :3000, web app :5173, expiry, email and payment-retry workers
 ```
 
 Open http://localhost:5173.
 
 - **Customers:** `anna@example.ie` (Ireland, EUR, has coupons), `ben@example.co.uk` (UK, GBP, has coupons), `chloe@example.com` (UK, EUR).
-- **Cards:** one ending `4242` is approved; one ending `0002` is declined.
+- **Cards:** one ending `4242` is approved; one ending `0002` is declined; one ending `3155` waits for the bank. Its payment stays pending until the simulated bank's webhook arrives:
+  `curl -X POST localhost:3000/webhooks/payments/simulatedCard -H 'content-type: application/json' -d '{"reference":"sim_charge_<idempotency key>","outcome":"succeeded"}'`
 - **Emails** are printed in the `email` process output. About 30% fail on purpose to show retries (`SIMULATED_EMAIL_FAILURE_RATE` in `.env`, `0` to turn off).
+  A delivery report from the (simulated) email service, with the key printed beside the email:
+  `curl -X POST localhost:3000/webhooks/notifications/email -H 'content-type: application/json' -d '{"dedupeKey":"<key>","status":"delivered"}'`
 - **Tests:** `npm test` (uses a separate `orders_test` database). `npm run check` runs lint, types and tests.
 
 ## Architecture
@@ -32,35 +35,41 @@ flowchart LR
 		Doors["REST + RPC adapters"] --> Ops["Operations list"] --> Orders["Order pipelines"]
 	end
 	Orders -->|"one commit per change"| DB[("PostgreSQL")]
-	Orders --> Pay["PaymentProvider"]
+	Orders -->|"no lock held"| Pay["PaymentProvider"]
+	Pay -.->|"webhooks: late answers"| Doors
 	Expiry["Expiry worker"] -->|"every minute"| DB
 	Mail["Email worker"] -->|"unsent emails"| DB
 	Mail --> Sender["Sender"]
+	Sender -.->|"webhooks: delivered or bounced"| Doors
+	Retry["Payment retry worker"] -->|"pending calls"| DB
+	Retry --> Pay
 ```
 
-| Component | Responsibility |
-|---|---|
-| Adapters | Translate HTTP to operations. Both are built from one list, so a new operation needs no route written by hand. |
-| Operations | Validate input (zod) and answer `{ ok, value }` or `{ ok: false, error: { code, … } }`. |
-| Order pipelines | Quote, create, pay, refund, expire. Each is one database transaction. |
-| PostgreSQL | The only source of truth, and the queue for background work. |
-| Expiry worker | Expires unpaid orders past their deadline and releases their stock and coupon. |
-| Email worker | Sends unsent emails, retries with a doubling wait, gives up visibly after 5 attempts. |
+| Component            | Responsibility                                                                                                 |
+| -------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Adapters             | Translate HTTP to operations. Both are built from one list, so a new operation needs no route written by hand. |
+| Operations           | Validate input (zod) and answer `{ ok, value }` or `{ ok: false, error: { code, … } }`.                        |
+| Order pipelines      | Quote, create, pay, refund, expire. Each is one database transaction.                                          |
+| PostgreSQL           | The only source of truth, and the queue for background work.                                                   |
+| Expiry worker        | Expires unpaid orders past their deadline and releases their stock and coupon.                                 |
+| Email worker         | Sends unsent emails and retries each until it is sent, the wait doubling up to 10 minutes.                     |
+| Payment retry worker | Re-sends payment calls that got no clear answer, with their original key, until the provider gives one.        |
 
-| | Locally | In production |
-|---|---|---|
-| API, workers, database, migrations | implemented | same code, run as separate processes |
-| Payment provider | simulated (test cards) | a real provider behind the same contract |
-| Email | simulated (printed, random failures) | a real email service behind the same contract |
-| Load balancer, secrets, monitoring, backups | not present | needed (see Production readiness) |
+|                                             | Locally                              | In production                                 |
+| ------------------------------------------- | ------------------------------------ | --------------------------------------------- |
+| API, workers, database, migrations          | implemented                          | same code, run as separate processes          |
+| Payment provider                            | simulated (test cards)               | a real provider behind the same contract      |
+| Email                                       | simulated (printed, random failures) | a real email service behind the same contract |
+| Load balancer, secrets, monitoring, backups | not present                          | needed (see Production readiness)             |
 
 ## Decisions
 
 - **The database decides.** The client sends only intent (products, quantities, coupon); prices, VAT, totals, stock and every time check come from the server and the database clock.
 - **One commit per change.** Stock is taken with a conditional update (`in_stock >= qty`), so two buyers of the last item get one order and one "sold out". The customer row is always locked before any product row, products in id order, and the coupon last, so concurrent jobs never deadlock.
 - **Holds, not cart reservations.** Creating an order holds stock and coupon until `expires_at`, fixed at creation. A price preview (`quoteOrder`) uses the same pricing without holding anything.
-- **Every status change goes through one function** (`transition`), driven by a table: unpaid → paid, unpaid → expired, paid → refunded. It updates counters, releases stock and coupon, records history and queues emails in the same commit.
-- **Emails are written in the payment's commit and sent later.** A crash never loses one; a failed send never affects the payment. Two workers never send the same email (`SKIP LOCKED`).
+- **Every status change goes through one function** (`changeStatus`), driven by a table: unpaid → paid, unpaid → expired, paid → refunded. It updates counters, releases stock and coupon, records history and queues emails in the same commit.
+- **A payment is written down before the provider is called.** Commit 1 records the attempt as pending; the provider is called with no lock held; commit 2 applies its answer. A timeout isn't a decline: the attempt stays pending, and the retry worker re-sends it with the same key, which is definitive even if the provider never saw the first call. Late answers can also arrive by webhook, through the same apply step. Only one charge per order can be in flight, and money that lands after the order expired is given back automatically.
+- **Emails are written in the payment's commit and sent later.** A crash never loses one; a failed send never affects the payment. Two workers never send the same email (`SKIP LOCKED`). Sent means the email service accepted it; its later report (delivered or bounced) arrives by webhook and is kept on the email. A delivery also marks it sent, so it isn't sent twice.
 - **Idempotency keys** on create, pay and refund: a double click does the work once and returns the same result.
 - **Money in integer minor units.** VAT is charged on the discounted amount and rounded half up, per HMRC VAT Notice 700 §7.3.2 and §17.6. VAT rates per country (GB 20%, IE 23%) live in `server/policy.ts` with their start dates.
 - **Errors are shared codes** (`shared/answer/ApiError.ts`). The server never words them; the client turns each code into a sentence, and the build fails if one is missing.
@@ -79,35 +88,40 @@ flowchart LR
 
 ## Known limitations
 
-- **The payment provider is called while the order row is locked.** That fits an instant simulated provider. A real one needs authorise-then-capture, or an automatic refund for a charge that lands after expiry.
-- **No authentication** (out of scope): anyone who knows an email can see that customer's orders.
-- **Emails are at-least-once:** a crash after sending but before marking sent can repeat one. Each send carries a dedupe key for the provider to drop it.
-- **A customer can't cancel an unpaid order or choose a currency.** Expiry releases the order within 10 minutes; the currency comes from the account.
+- **A payment pending at the deadline:** the order still expires on time (spec 7.2). If the bank approves afterwards, the customer is charged and refunded automatically, rather than the order being kept open.
+- **Simulated webhooks aren't signed:** a real provider's webhooks would be verified through the headers its `parseWebhook` receives.
+- **No authentication:** out of scope, so anyone who knows an email can see that customer's orders.
+- **Emails at least once:** a crash after sending but before marking it sent can send an email twice. Each send carries a dedupe key, so the provider can drop the repeat.
+- **No cancel, no currency choice:** a customer can't cancel an unpaid order (it expires within 10 minutes) or choose a currency (it comes from their account).
 
 ## Tests
 
-65 tests run against a real Postgres, not mocks, because the risks are concurrency and transactions. They were written before the code (TDD). Key scenarios:
+84 tests, run against a real Postgres rather than mocks, because the main risks are concurrency and transactions. Written before the code (TDD).
 
-- Two customers racing for the last item; orders taking the same products in opposite order; a purchase racing the expiry sweep: no double sale, no deadlock.
-- A payment racing the deadline loses; stock comes back exactly once; the sweep skips an order a payment is holding.
-- The same idempotency key creates, pays and refunds once; every transition run twice lands on the same end state.
-- VAT on the discounted amount; rounding at exactly half a cent; category coupons.
-- A failed email keeps the payment, is retried, and gives up visibly; two workers send each email once.
-- Every refusal returns its code; REST and RPC give the same answers; bad input and crashes reveal no internals.
-- Every payment provider and sender in its folder passes the same contract tests.
+- **Race conditions:** two customers buying the last item, two orders taking the same products in opposite order, and a purchase racing the expiry sweep. No double sale, no deadlock.
+- **Expiry:** a payment after the deadline is refused, stock comes back exactly once, and the sweep skips an order that is being paid.
+- **Idempotency:** the same key creates, pays and refunds only once. Every status change run twice ends in the same state.
+- **Payments with a real provider in mind:**
+  - an unreachable provider leaves the payment pending, with nothing rolled back
+  - the same key while pending calls once, and a second key is refused
+  - the provider is called with no lock held
+  - money landing after expiry is given back once
+  - the retry worker resolves a pending call once, even with two workers
+  - webhooks complete or decline a payment, and a repeat changes nothing
+- **Money:** VAT on the discounted amount, rounding at exactly half a cent, and category coupons.
+- **Emails:** a failed send doesn't affect the payment and is retried until it's sent, the wait never past 10 minutes. Two workers send each email once, and the email is sent with no lock held. Delivery reports are kept, a repeat changes nothing, and a delivered email is never sent again.
+- **API:** every refusal returns its code, REST and RPC give the same answers, and bad input or a crash reveals no internals.
+- **Providers:** every payment provider and email sender passes the same contract tests, including pending answers and forged webhooks.
 
 ## Production readiness
 
 - **Environments:** separate staging and production, built from the same code and differing only by environment variables. Each release runs on staging first: same Postgres version, migrations, and providers in test mode.
 - **Scaling:** run several stateless API instances behind a load balancer, and each worker as its own process. `SKIP LOCKED` already stops two workers from taking the same job.
-- **Payments:**
-	- a real provider, with authorise-then-capture: capture only once the order is confirmed still valid
-	- webhooks for results that arrive later
-	- our idempotency key passed on to the provider
-- **Emails:** a real email provider instead of console output.
+- **Payments:** a real provider behind the same contract: payment-method tokens from its own checkout, and signed webhooks verified in `parseWebhook`.
+- **Emails:** a real email service instead of console output, with its delivery and bounce webhooks verified through `parseWebhook`.
 - **Security:** authentication, HTTPS, rate limiting, and a secrets manager instead of `.env`.
 - **Database:** managed Postgres with backups and connection pooling. Migrations run by CI/CD before each deploy.
-- **Monitoring:** logs, metrics and alerts for failed payments, emails that ran out of retries, and stalled workers.
+- **Monitoring:** logs, metrics and alerts for failed payments, emails failing for a long time, and stalled workers.
 
 ## AI-assisted development
 

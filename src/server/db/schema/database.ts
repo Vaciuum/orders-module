@@ -5,13 +5,15 @@
 
 import type { ColumnType } from "kysely";
 
+export type DeliveryStatus = "bounced" | "delivered";
+
 export type Generated<T> = T extends ColumnType<infer S, infer I, infer U>
   ? ColumnType<S, I | undefined, U>
   : ColumnType<T, T | undefined, T>;
 
 export type PaymentKind = "charge" | "refund";
 
-export type PaymentOutcome = "failed" | "succeeded";
+export type PaymentOutcome = "failed" | "pending" | "succeeded";
 
 export type PaymentStatus = "expired" | "paid" | "refunded" | "unpaid";
 
@@ -39,6 +41,9 @@ export interface Customers {
 export interface Notifications {
   attempts: Generated<number>;
   channel: string;
+  dedupeKey: Generated<string>;
+  delivery: DeliveryStatus | null;
+  deliveryReportedAt: Timestamp | null;
   eventId: number;
   lastError: string | null;
   nextAttemptAt: Generated<Timestamp>;
@@ -81,12 +86,15 @@ export interface Orders {
 }
 
 export interface Payments {
+  attempts: Generated<number>;
   id: Generated<string>;
   idempotencyKey: string;
   kind: PaymentKind;
+  nextAttemptAt: Generated<Timestamp>;
   occurredAt: Generated<Timestamp>;
   orderId: string;
   outcome: PaymentOutcome;
+  paymentMethod: string | null;
   provider: string;
   providerReference: string | null;
 }

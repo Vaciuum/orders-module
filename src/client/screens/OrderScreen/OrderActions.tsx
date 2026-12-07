@@ -16,6 +16,13 @@ export function OrderActions({
 	order: OrderView
 	onDone: () => void
 }) {
+	if (order.payments.some((payment) => payment.outcome === "pending"))
+		return (
+			<p className="muted">
+				Your payment is being processed. This page updates when the bank
+				answers.
+			</p>
+		)
 	if (order.actions.length === 0)
 		return <p className="muted">Nothing more to do with this order.</p>
 	return (

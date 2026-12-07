@@ -9,7 +9,8 @@ import { testCards } from "./testCards.ts"
 
 type Props = { order: OrderView; onDone: () => void }
 
-/** A simulated card payment: the card decides whether it is approved. Each attempt has its own key. */
+/** A simulated card payment: the card decides whether it is approved. The key is only renewed after a clear
+ * decline: after a network error or a pending answer, a retry must reuse it, so the card can't be charged twice. */
 export function PayForm({ order, onDone }: Props) {
 	const [card, setCard] = useState(testCards.approved)
 	const [key, renewKey] = useIntentKey()
@@ -20,11 +21,14 @@ export function PayForm({ order, onDone }: Props) {
 				paymentMethod: card,
 				idempotencyKey: key,
 			}),
-		onDone,
+		(paid) => {
+			if (paid.payments.at(-1)?.outcome === "failed") renewKey()
+			onDone()
+		},
 	)
 	const submit = (event: FormEvent) => {
 		event.preventDefault()
-		pay.run().then(renewKey)
+		pay.run()
 	}
 	return (
 		<form className="pay" onSubmit={submit}>

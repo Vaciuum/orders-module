@@ -19,5 +19,6 @@ export type OrderView = Quote &
 			attempts: number
 			sentAt: string | null
 			lastError: string | null
+			delivery: string | null
 		}[]
 	}

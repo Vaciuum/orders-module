@@ -3,7 +3,7 @@ import type { OrderSummary } from "#shared/views/OrderSummary.ts"
 import { db } from "../db/connection.ts"
 import { customerByEmail } from "../db/functions/customerByEmail.ts"
 import { ordersOf } from "../db/functions/ordersOf.ts"
-import { orderStatusOf } from "../orders/common/transition/orderStatusOf.ts"
+import { orderStatusOf } from "../orders/changeStatus/orderStatusOf.ts"
 
 /** Find the customer → their orders, with both statuses. */
 export async function listOrders({

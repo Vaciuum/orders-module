@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { z } from "zod"
-import { Refusal } from "../orders/common/Refusal.ts"
+import { Refusal } from "../orders/Refusal.ts"
 import { answer } from "./answer.ts"
 
 test("a step that succeeds answers with its value", async () => {

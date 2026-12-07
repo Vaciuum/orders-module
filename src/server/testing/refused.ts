@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import type { ApiError } from "#shared/answer/ApiError.ts"
-import { Refusal } from "../orders/common/Refusal.ts"
+import { Refusal } from "../orders/Refusal.ts"
 
 /** For `assert.rejects`: the error is a refusal with exactly this code and these details. */
 export const refused = (expected: ApiError) => (error: unknown) => {

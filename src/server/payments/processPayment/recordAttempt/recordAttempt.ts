@@ -1,0 +1,31 @@
+import { db } from "../../../db/connection.ts"
+import type { PaymentAction } from "../PaymentAction.ts"
+import { insertAttempt } from "./insertAttempt.ts"
+import { lockOrder } from "./lockOrder.ts"
+import { mustBe } from "./mustBe.ts"
+import { noneInFlight } from "./noneInFlight.ts"
+import { paymentByKey } from "./paymentByKey.ts"
+
+type Request = {
+	orderId: string
+	idempotencyKey: string
+	paymentMethod?: string
+}
+
+/** Commit 1, the order locked for milliseconds: replay a key already seen, or check → refuse a second call in flight → write the attempt as pending. */
+export const recordAttempt = (action: PaymentAction, request: Request) =>
+	db.transaction().execute(async (trx) => {
+		const order = await lockOrder(trx, request.orderId)
+		const seen = await paymentByKey(trx, order.id, request.idempotencyKey)
+		if (seen) return { order, payment: seen, isNew: false }
+		mustBe(order, action.from, action.to)
+		await noneInFlight(trx, order.id, action.kind)
+		const payment = await insertAttempt(trx, {
+			orderId: order.id,
+			kind: action.kind,
+			provider: await action.providerFor(trx, order.id),
+			paymentMethod: request.paymentMethod ?? null,
+			idempotencyKey: request.idempotencyKey,
+		})
+		return { order, payment, isNew: true }
+	})

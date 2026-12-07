@@ -1,16 +1,11 @@
 import { createOrder } from "./orders/createOrder/createOrder.ts"
 import { expireOrders } from "./orders/expireOrders/expireOrders.ts"
-import { payOrder } from "./orders/payOrder/payOrder.ts"
 import { quoteOrder } from "./orders/quoteOrder/quoteOrder.ts"
-import { refundOrder } from "./orders/refundOrder/refundOrder.ts"
-import { sendNotifications } from "./orders/sendNotifications/sendNotifications.ts"
 
-/** Every change to orders. Each is a pipeline of named steps in ./orders/<name>/. */
+/** Every change to an order's contents and life: price it, create it, expire it when unpaid.
+ * Each is a pipeline of named steps in ./orders/<name>/. Paying is in payments.ts. */
 export const orders = {
 	quoteOrder,
 	createOrder,
-	payOrder,
-	refundOrder,
 	expireOrders,
-	sendNotifications,
 }

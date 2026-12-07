@@ -1,5 +1,5 @@
 import type { Database } from "../../db/Database.ts"
-import { Refusal } from "../common/Refusal.ts"
+import { Refusal } from "../Refusal.ts"
 
 /** Points the coupon at the order, only if it is still free. */
 export async function holdCoupon(

@@ -17,6 +17,8 @@ const wording: Wording = {
 		`Coupon ${coupon} is already used by another order`,
 	COUPON_WRONG_CATEGORY: ({ coupon, category }) =>
 		`Coupon ${coupon} only applies to ${category}`,
+	PAYMENT_IN_PROGRESS: () =>
+		"A payment for this order is already being processed",
 	WRONG_STATUS: ({ to, status }) =>
 		`This order is ${status}, so it can't be ${to}`,
 	INVALID_INPUT: ({ fields }) => `Please check: ${fields.join(", ")}`,

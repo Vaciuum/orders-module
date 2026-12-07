@@ -3,6 +3,8 @@ import { randomUUID } from "node:crypto"
 import { test } from "node:test"
 import { db } from "../../db/connection.ts"
 import { orders } from "../../orders.ts"
+import { payments } from "../../payments.ts"
+import { clock } from "../../testing/clock.ts"
 import { given } from "../../testing/given.ts"
 import { read } from "../../testing/read.ts"
 import { useTestDatabase } from "../../testing/useTestDatabase.ts"
@@ -13,7 +15,7 @@ test("the sweep skips an order that a payment is holding", async () => {
 	await given.customer()
 	await given.product()
 	const order = await given.order()
-	await given.pastDeadline(order.id)
+	await clock.pastDeadline(order.id)
 	await db.transaction().execute(async (payment) => {
 		await payment
 			.selectFrom("orders")
@@ -30,8 +32,8 @@ test("a payment racing the sweep after the deadline loses; stock comes back exac
 	await given.customer()
 	await given.product({ inStock: 5 })
 	const order = await given.order()
-	await given.pastDeadline(order.id)
-	const payment = orders.payOrder({
+	await clock.pastDeadline(order.id)
+	const payment = payments.payOrder({
 		orderId: order.id,
 		paymentMethod: "4242",
 		idempotencyKey: randomUUID(),
@@ -49,7 +51,7 @@ test("Anna orders a chair while the sweep expires her old chair order: no deadlo
 	const stale = await Promise.all(
 		Array.from({ length: 5 }, () => given.order()),
 	)
-	for (const order of stale) await given.pastDeadline(order.id)
+	for (const order of stale) await clock.pastDeadline(order.id)
 	await Promise.all([orders.expireOrders(), ...stale.map(() => given.order())])
 	assert.equal(await read.stock("prd_chair"), 5)
 	assert.equal((await read.customer("cus_anna")).abandonedOrdersCount, 5)

@@ -1,0 +1,42 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+import { senders } from "./installed.ts"
+
+test("there is a sender for every channel the statusChanges use", () => {
+	assert.ok("email" in senders)
+})
+
+for (const [channel, sender] of Object.entries(senders)) {
+	test(`${channel}: sends a message`, async () => {
+		const message = {
+			to: "anna@example.com",
+			subject: "Hello",
+			body: "Body",
+			dedupeKey: "1:test",
+		}
+		await assert.doesNotReject(sender.send(message))
+	})
+
+	test(`${channel}: a webhook it didn't send is not read as a report`, () => {
+		const forged = { headers: {}, body: { surprise: true } }
+		assert.equal(sender.parseWebhook(forged), undefined)
+	})
+}
+
+test("email: its webhook reads as a delivery report for one of our emails", () => {
+	const body = { dedupeKey: "1:email", status: "delivered" }
+	assert.deepEqual(senders.email?.parseWebhook({ headers: {}, body }), body)
+})
+
+test("email: sends to the customer's email address", () => {
+	const anna = {
+		id: "cus_anna",
+		name: "Anna",
+		email: "anna@example.com",
+		deliveryCountry: "GB",
+		orderCurrency: "GBP",
+		completedOrdersCount: 0,
+		abandonedOrdersCount: 0,
+	}
+	assert.equal(senders.email?.recipientFor(anna), "anna@example.com")
+})

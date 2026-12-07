@@ -1,7 +1,7 @@
 import { z } from "zod"
 import type { Answer } from "#shared/answer/Answer.ts"
 import type { ApiError } from "#shared/answer/ApiError.ts"
-import { Refusal } from "../orders/common/Refusal.ts"
+import { Refusal } from "../orders/Refusal.ts"
 
 const apiErrorOf = (error: unknown): ApiError => {
 	if (error instanceof Refusal) return error.apiError

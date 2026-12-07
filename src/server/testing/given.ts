@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto"
-import { sql } from "kysely"
 import { db } from "../db/connection.ts"
 import { insertCustomer } from "../db/seed/insertCustomer.ts"
 import { insertProduct } from "../db/seed/insertProduct.ts"
 import { orders } from "../orders.ts"
+import { payments } from "../payments.ts"
 
 type Customer = Parameters<typeof insertCustomer>[1]
 type Product = Parameters<typeof insertProduct>[1]
@@ -63,15 +63,10 @@ export const given = {
 			items: [{ productId: "prd_chair", quantity: 2 }],
 			couponCode: "TEN",
 		})
-		return orders.payOrder({
+		return payments.payOrder({
 			orderId: order.id,
 			paymentMethod: "4242",
 			idempotencyKey: randomUUID(),
 		})
-	},
-	pastDeadline(orderId: string) {
-		return sql`UPDATE orders SET expires_at = now() - interval '1 ms' WHERE id = ${orderId}`.execute(
-			db,
-		)
 	},
 }
