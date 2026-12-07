@@ -50,7 +50,10 @@ test("the email is sent with no lock or transaction held", async () => {
 			.execute()
 	const sender = {
 		recipientFor: () => undefined,
-		send: async () => void (await lockNow()),
+		send: async () => {
+			await lockNow()
+			return "accepted" as const
+		},
 		parseWebhook: () => undefined,
 	}
 	await notifications.sendNotifications({ email: sender })

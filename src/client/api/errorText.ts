@@ -8,6 +8,7 @@ const wording: Wording = {
 	UNKNOWN_EMAIL: ({ email }) => `We have no customer with the email ${email}`,
 	UNKNOWN_ORDER: () => "We couldn't find that order",
 	NOT_DELIVERED: ({ country }) => `Sorry, we don't deliver to ${country} yet`,
+	UNKNOWN_PRODUCT: () => "One of these products no longer exists",
 	NOT_SOLD_IN_CURRENCY: ({ currency }) =>
 		`One of these products isn't sold in ${currency}`,
 	SOLD_OUT: ({ product }) => `Sorry, ${product} just sold out`,
@@ -19,6 +20,8 @@ const wording: Wording = {
 		`Coupon ${coupon} only applies to ${category}`,
 	PAYMENT_IN_PROGRESS: () =>
 		"A payment for this order is already being processed",
+	KEY_REUSED: () =>
+		"That request was already used for something else. Please try again",
 	WRONG_STATUS: ({ to, status }) =>
 		`This order is ${status}, so it can't be ${to}`,
 	INVALID_INPUT: ({ fields }) => `Please check: ${fields.join(", ")}`,

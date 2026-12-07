@@ -79,6 +79,7 @@ export interface Orders {
   id: Generated<string>;
   idempotencyKey: string;
   paymentStatus: Generated<PaymentStatus>;
+  requestFingerprint: string;
   subtotalMinor: number;
   totalMinor: number;
   vatMinor: number;
@@ -97,6 +98,7 @@ export interface Payments {
   paymentMethod: string | null;
   provider: string;
   providerReference: string | null;
+  requestFingerprint: string;
 }
 
 export interface ProductPrices {

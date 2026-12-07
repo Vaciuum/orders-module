@@ -19,23 +19,18 @@ const placeOrder = async (
 	request: Request,
 ) => {
 	const quote = await priceOrder(trx, customer, request)
-	const orderId = await saveOrder(
-		trx,
-		customer.id,
-		quote,
-		request.idempotencyKey,
-	)
+	const orderId = await saveOrder(trx, customer.id, quote, request)
 	await grabStock(trx, quote.lines)
 	await holdCoupon(trx, customer.id, quote.couponCode, orderId)
 	return orderId
 }
 
-/** Lock the customer → replay a key already seen, or price, save, take stock and hold the coupon. One commit. */
+/** Lock the customer → replay a key already seen (refused if reused for a different order), or price, save, take stock and hold the coupon. One commit. */
 export async function createOrder(request: Request) {
 	const orderId = await db.transaction().execute(async (trx) => {
 		const customer = await customerByEmail(trx, request.email, { lock: true })
 		return (
-			(await replayIfSeen(trx, customer.id, request.idempotencyKey)) ??
+			(await replayIfSeen(trx, customer.id, request)) ??
 			placeOrder(trx, customer, request)
 		)
 	})

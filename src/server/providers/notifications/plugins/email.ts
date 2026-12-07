@@ -10,13 +10,15 @@ const report = z.object({
 	status: z.enum(["delivered", "bounced"]),
 })
 
-/** Simulated email: printed to the worker's output instead of sent. Its delivery reports aren't signed. */
+/** Simulated email: printed to the worker's output instead of sent; a broken address is refused for good. Its delivery reports aren't signed. */
 export const email: Sender = {
 	recipientFor: ({ email }) => email,
 	async send({ to, subject, body, dedupeKey }) {
+		if (!z.email().safeParse(to).success) return "refused"
 		if (Math.random() < failureRate)
 			throw new Error("Simulated temporary email failure")
 		console.log(`\nTo: ${to} [${dedupeKey}]\nSubject: ${subject}\n\n${body}\n`)
+		return "accepted"
 	},
 	parseWebhook: ({ body }) => report.safeParse(body).data,
 }

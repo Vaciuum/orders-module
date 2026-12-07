@@ -32,6 +32,15 @@ test("refuses a product not sold in the customer's currency", async () => {
 	)
 })
 
+test("refuses a product that doesn't exist", async () => {
+	await given.customer()
+	const items = [{ productId: "prd_nope", quantity: 1 }]
+	await assert.rejects(
+		orders.quoteOrder({ email: "anna@example.com", items }),
+		refused({ code: "UNKNOWN_PRODUCT", productId: "prd_nope" }),
+	)
+})
+
 test("refuses a country we have no VAT rate for", async () => {
 	await given.customer({ deliveryCountry: "FR" })
 	await given.product()

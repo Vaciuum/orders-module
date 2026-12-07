@@ -16,7 +16,8 @@ type DeliveryReport = { dedupeKey: string; status: "delivered" | "bounced" }
 export type Sender = {
 	/** This channel's address for the customer (an email address, a phone number…); `undefined` if it has none. */
 	recipientFor(customer: Selectable<Customers>): string | undefined
-	send(message: Message): Promise<void>
+	/** "accepted": the service took it. "refused": it never will, e.g. a broken address. Throwing means a temporary failure: it is tried again. */
+	send(message: Message): Promise<"accepted" | "refused">
 	/** A webhook this service sent about one of our messages; `undefined` if it isn't one. A real service verifies its signature in `headers`. */
 	parseWebhook(request: Webhook): DeliveryReport | undefined
 }

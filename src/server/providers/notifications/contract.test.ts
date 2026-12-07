@@ -14,7 +14,7 @@ for (const [channel, sender] of Object.entries(senders)) {
 			body: "Body",
 			dedupeKey: "1:test",
 		}
-		await assert.doesNotReject(sender.send(message))
+		assert.equal(await sender.send(message), "accepted")
 	})
 
 	test(`${channel}: a webhook it didn't send is not read as a report`, () => {
@@ -50,4 +50,14 @@ test("email: sends to the customer's email address", () => {
 		abandonedOrdersCount: 0,
 	}
 	assert.equal(senders.email?.recipientFor(anna), "anna@example.com")
+})
+
+test("email: a broken address is refused for good, not retried", async () => {
+	const message = {
+		to: "anna@@",
+		subject: "Hi",
+		body: "Hi",
+		dedupeKey: "1:email",
+	}
+	assert.equal(await senders.email?.send(message), "refused")
 })

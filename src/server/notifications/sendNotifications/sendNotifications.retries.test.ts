@@ -41,3 +41,12 @@ test("a failing email keeps being retried until it is sent, never waiting past t
 	await notifications.sendNotifications(mailbox.working)
 	assert.equal(mailbox.sent.length, 1)
 })
+
+test("an email the service refuses for good is marked bounced and never tried again", async () => {
+	await notifications.sendNotifications(mailbox.refusing)
+	const [refused] = await read.notifications()
+	assert.equal(refused?.delivery, "bounced")
+	await clock.notificationsDue()
+	await notifications.sendNotifications(mailbox.working)
+	assert.equal(mailbox.sent.length, 0)
+})

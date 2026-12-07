@@ -30,12 +30,17 @@
 	display: grid;
 	gap: 1rem;
 }
+/* On a phone the cart comes first, so it isn't buried under every product. */
+.cart {
+	order: -1;
+}
 @media (min-width: 48rem) {
 	.shop {
 		grid-template-columns: 1fr 22rem;
 		align-items: start;
 	}
 	.cart {
+		order: 0;
 		position: sticky;
 		top: 1rem;
 	}

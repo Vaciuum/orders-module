@@ -14,7 +14,7 @@ const anna = {
 }
 
 const senderTo = (recipientFor: Sender["recipientFor"]): Sender => ({
-	send: async () => {},
+	send: async () => "accepted",
 	parseWebhook: () => undefined,
 	recipientFor,
 })

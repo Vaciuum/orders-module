@@ -9,6 +9,7 @@ type Attempt = {
 	provider: string
 	paymentMethod: string | null
 	idempotencyKey: string
+	requestFingerprint: string
 }
 
 /** A provider call about to be made, written as pending. The retry worker leaves it alone until the first wait has passed. */
