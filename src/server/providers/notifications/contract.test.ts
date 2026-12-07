@@ -61,3 +61,16 @@ test("email: a broken address is refused for good, not retried", async () => {
 	}
 	assert.equal(await senders.email?.send(message), "refused")
 })
+
+test("email: the same dedupe key is sent once, and the repeat is still answered accepted", async (t) => {
+	const printed = t.mock.method(console, "log", () => {})
+	const message = {
+		to: "anna@example.com",
+		subject: "Hi",
+		body: "Hi",
+		dedupeKey: "7:email",
+	}
+	assert.equal(await senders.email?.send(message), "accepted")
+	assert.equal(await senders.email?.send(message), "accepted")
+	assert.equal(printed.mock.callCount(), 1)
+})

@@ -118,14 +118,14 @@ flowchart LR
 
 What I built beyond the brief, and what I chose against.
 
-| Choice                         | Why                                                                                                                 | Chose against                                                                                  |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Postgres as the queue          | An email is saved in the same commit as its payment. One system to run.                                             | RabbitMQ, Kafka, Redis: a second system, and a payment could be saved while its email is lost. |
-| Our own small worker           | A short loop over `SKIP LOCKED` does the job.                                                                       | A job-queue library (pg-boss, Graphile Worker): more to learn for the same thing.              |
-| Payment retry job and webhooks | Real providers time out or answer later. Without them a payment could stay pending forever.                         | Treating a timeout as a decline: the customer could be charged for an unpaid order.            |
-| Giving late money back         | The brief says an order expires at 10 minutes, so money after that goes back.                                       | Keeping the order open past its deadline.                                                      |
-| REST and RPC                   | REST so anyone can try it with curl, RPC for typed calls from React. Both are thin layers over one operations list. | Only one: no curl testing, or no typed client.                                                 |
-| Postgres locally too           | The same database everywhere, so the tests catch real locking problems.                                             | SQLite locally: it locks differently, so races wouldn't show.                                  |
+| Choice                         | Why                                                                                                                                                                                                                | Chose against                                                                                  |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| Postgres as the queue          | An email is saved in the same commit as its payment. One system to run.                                                                                                                                            | RabbitMQ, Kafka, Redis: a second system, and a payment could be saved while its email is lost. |
+| Our own small worker           | A short loop over `SKIP LOCKED` does the job.                                                                                                                                                                      | A job-queue library (pg-boss, Graphile Worker): more to learn for the same thing.              |
+| Payment retry job and webhooks | Real providers time out or answer later. Without them a payment could stay pending forever.                                                                                                                        | Treating a timeout as a decline: the customer could be charged for an unpaid order.            |
+| Giving late money back         | The brief says an order expires at 10 minutes, so money after that goes back.                                                                                                                                      | Keeping the order open past its deadline.                                                      |
+| REST and RPC                   | REST for outside clients: standard URLs and status codes. RPC for our own React app: it calls server operations by name, fully typed. Both are built from one operations list, so the second costs one small file. | REST only: our client would need its own layer of URLs and status codes for every operation.   |
+| Postgres locally too           | The same database everywhere, so the tests catch real locking problems.                                                                                                                                            | SQLite locally: it locks differently, so races wouldn't show.                                  |
 
 ## Assumptions
 
@@ -140,9 +140,8 @@ What I built beyond the brief, and what I chose against.
 ## Known limitations
 
 - **A payment pending at the deadline:** the order still expires on time (spec 7.2). If the bank approves afterwards, the customer is charged and refunded automatically, rather than the order being kept open.
-- **Simulated webhooks aren't signed:** a real provider's webhooks would be verified through the headers its `parseWebhook` receives.
+- **Simulated webhooks aren't signed:** anyone can send one, as the setup's curl does. A real provider's plugin checks the signature in the headers against the raw body it receives.
 - **No authentication:** out of scope, so anyone who knows an email can see that customer's orders.
-- **Emails at least once:** a crash after sending but before marking it sent can send an email twice. Each send carries a dedupe key, so the provider can drop the repeat.
 - **No currency choice:** a customer can't choose a currency; it comes from their account.
 
 ## Tests
@@ -171,7 +170,7 @@ The tests run against a real Postgres rather than mocks, because the main risks 
 - **Traffic:** a load balancer (the cloud's own, or Caddy) in front of several API instances. The API keeps no state, so adding instances is enough.
 - **Queues:** Postgres is the queue, so an email is saved in the same commit as its payment and can't get lost between two systems. A broker (RabbitMQ, Kafka) only when volume outgrows Postgres or other services need order events.
 - **Payments:** a real provider behind the same contract: payment-method tokens from its own checkout, and signed webhooks verified in `parseWebhook`.
-- **Emails:** a real email service instead of console output, with its delivery and bounce webhooks verified through `parseWebhook`.
+- **Emails:** a real email service that supports dedupe keys, instead of printing. The brief says not to lose notifications, which I assume matters more than a rare duplicate, so an email is retried if the worker crashes mid-send. Every send already carries a dedupe key, so the service drops that repeat. Its delivery and bounce webhooks are verified in `parseWebhook`.
 - **Security:** authentication, rate limiting at the load balancer, and a secrets manager instead of `.env`.
 - **Database:** managed Postgres with backups and connection pooling. Migrations run by CI/CD before each deploy.
 - **Logs and alerts:** every process writes JSON log lines with the order id; the platform collects them in one searchable place (e.g. CloudWatch, Grafana Loki). Alerts for failed payments, emails failing for a long time, and stalled workers.
