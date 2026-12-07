@@ -81,7 +81,7 @@ flowchart LR
 - **Idempotency keys** on create, pay and refund: a double click does the work once and returns the same result.
 - **Money in integer minor units.** VAT is charged on the discounted amount and rounded half up, per HMRC VAT Notice 700 §7.3.2 and §17.6. VAT rates per country (GB 20%, IE 23%) live in `server/policy.ts` with their start dates.
 - **Errors are shared codes** (`shared/answer/ApiError.ts`). The server never words them; the client turns each code into a sentence, and the build fails if one is missing.
-- **Providers sit behind contracts.** Adding a payment provider or email channel means adding one file to its folder; one contract test runs against every file there.
+- **A real provider needs only its own API code and a translation layer.** Each provider is one plugin file (`providers/payments/plugins/`, `providers/notifications/plugins/`) that translates between that provider's API and our contract: `charge`, `refund` and `parseWebhook` for payments; `recipientFor`, `send` and `parseWebhook` for messages. The core, the queues, retries and webhooks stay unchanged; its API key and webhook secret go in the environment. Webhooks reach the plugin with the raw body, so it can verify the provider's signature, and one contract test runs against every plugin.
 - **Why two API styles:** REST lets anyone try the API with curl; RPC gives the React client typed calls. Both are thin and read the same operations list, so the core doesn't know either exists.
 
 ## Assumptions

@@ -7,4 +7,4 @@ import { webhooks } from "./webhooks/webhooks.ts"
 export const app = express()
 	.post("/rpc", rpc())
 	.use("/api", rest())
-	.use("/webhooks", webhooks)
+	.use("/webhooks", webhooks())

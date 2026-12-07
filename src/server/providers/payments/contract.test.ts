@@ -32,7 +32,11 @@ for (const [name, provider] of Object.entries(paymentProviders)) {
 	})
 
 	test(`${name}: a webhook it didn't send is not read as an answer`, () => {
-		const forged = { headers: {}, body: { surprise: true } }
+		const forged = {
+			headers: {},
+			rawBody: '{"surprise":true}',
+			body: { surprise: true },
+		}
 		assert.equal(provider.parseWebhook(forged), undefined)
 	})
 }
@@ -48,7 +52,11 @@ test("simulatedCard: 4242 is approved, 0002 declined, and 3155 waits for the ban
 test("simulatedCard: its webhook reads as the final answer for its reference", () => {
 	const body = { reference: "sim_charge_1", outcome: "succeeded" }
 	assert.deepEqual(
-		paymentProviders.simulatedCard?.parseWebhook({ headers: {}, body }),
+		paymentProviders.simulatedCard?.parseWebhook({
+			headers: {},
+			rawBody: JSON.stringify(body),
+			body,
+		}),
 		body,
 	)
 })

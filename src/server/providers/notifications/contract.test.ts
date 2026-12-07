@@ -18,14 +18,25 @@ for (const [channel, sender] of Object.entries(senders)) {
 	})
 
 	test(`${channel}: a webhook it didn't send is not read as a report`, () => {
-		const forged = { headers: {}, body: { surprise: true } }
+		const forged = {
+			headers: {},
+			rawBody: '{"surprise":true}',
+			body: { surprise: true },
+		}
 		assert.equal(sender.parseWebhook(forged), undefined)
 	})
 }
 
 test("email: its webhook reads as a delivery report for one of our emails", () => {
 	const body = { dedupeKey: "1:email", status: "delivered" }
-	assert.deepEqual(senders.email?.parseWebhook({ headers: {}, body }), body)
+	assert.deepEqual(
+		senders.email?.parseWebhook({
+			headers: {},
+			rawBody: JSON.stringify(body),
+			body,
+		}),
+		body,
+	)
 })
 
 test("email: sends to the customer's email address", () => {
