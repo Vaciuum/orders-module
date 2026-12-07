@@ -98,12 +98,16 @@ flowchart LR
 
 ## Production readiness
 
-- Run the API as several instances behind a load balancer (it's stateless), and the workers as their own processes. Both scale with `SKIP LOCKED`.
-- Real payment and email providers: authorise and capture, webhooks for asynchronous results, and provider-side idempotency.
-- Authentication, HTTPS, rate limiting, and a secrets manager instead of `.env`.
-- Managed Postgres with backups, connection pooling, and migrations run by CI/CD before each deploy.
-- Logs, metrics and alerts: failed payments, emails that ran out of attempts, worker loops that stop.
-- UTC and synchronised clocks (NTP) on every machine; Node.js 26 LTS.
+- **Environments:** separate staging and production, built from the same code and differing only by environment variables. Each release runs on staging first: same Postgres version, migrations, and providers in test mode.
+- **Scaling:** run several stateless API instances behind a load balancer, and each worker as its own process. `SKIP LOCKED` already stops two workers from taking the same job.
+- **Payments:**
+	- a real provider, with authorise-then-capture: capture only once the order is confirmed still valid
+	- webhooks for results that arrive later
+	- our idempotency key passed on to the provider
+- **Emails:** a real email provider instead of console output.
+- **Security:** authentication, HTTPS, rate limiting, and a secrets manager instead of `.env`.
+- **Database:** managed Postgres with backups and connection pooling. Migrations run by CI/CD before each deploy.
+- **Monitoring:** logs, metrics and alerts for failed payments, emails that ran out of retries, and stalled workers.
 
 ## AI-assisted development
 
