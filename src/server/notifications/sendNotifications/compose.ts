@@ -1,16 +1,12 @@
 import { getByName } from "#lib/getByName/getByName.ts"
 import type { Database } from "../../db/Database.ts"
 import { viewOrder } from "../../orders/viewOrder/viewOrder.ts"
-import { orderConfirmation } from "../messages/orderConfirmation.ts"
+import { messages } from "../messages.ts"
 import type { claimDue } from "./claimDue.ts"
 
 type Due = NonNullable<Awaited<ReturnType<typeof claimDue>>>
 
-/** Which message each status change sends; built at send time from the order's own copy. */
-const messages: Record<string, typeof orderConfirmation> = {
-	paid: orderConfirmation,
-}
-
+/** The message for the status the order moved to, built at send time from the order's own copy. */
 export async function compose(db: Database, due: Due) {
 	const message = getByName(
 		messages,

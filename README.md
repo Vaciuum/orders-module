@@ -151,10 +151,11 @@ flowchart LR
 ## Production readiness
 
 - **Environments:** separate staging and production, built from the same code and differing only by environment variables. Each release runs on staging first: same Postgres version, migrations, and providers in test mode.
-- **Scaling:** run several stateless API instances behind a load balancer, and each worker as its own process. `SKIP LOCKED` already stops two workers from taking the same job.
+- **Traffic:** a load balancer in front (the cloud's own, or Caddy on our own servers) handles HTTPS, serves the web app, and spreads requests over several API instances. The API keeps no state, so more instances is all it takes; workers run as their own processes, and `SKIP LOCKED` stops two from taking the same job.
+- **Queues:** Postgres is the queue, so an email is saved in the same commit as its payment and can't get lost between two systems. A broker (RabbitMQ, Kafka) only when volume outgrows Postgres or other services need order events.
 - **Payments:** a real provider behind the same contract: payment-method tokens from its own checkout, and signed webhooks verified in `parseWebhook`.
 - **Emails:** a real email service instead of console output, with its delivery and bounce webhooks verified through `parseWebhook`.
-- **Security:** authentication, HTTPS, rate limiting, and a secrets manager instead of `.env`.
+- **Security:** authentication, rate limiting at the load balancer, and a secrets manager instead of `.env`.
 - **Database:** managed Postgres with backups and connection pooling. Migrations run by CI/CD before each deploy.
 - **Monitoring:** logs, metrics and alerts for failed payments, emails failing for a long time, and stalled workers.
 

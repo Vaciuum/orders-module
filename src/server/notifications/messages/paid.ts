@@ -2,7 +2,7 @@ import { formatMoney } from "#lib/formatMoney/formatMoney.ts"
 import type { OrderView } from "#shared/views/OrderView.ts"
 import { policy } from "../../policy.ts"
 
-/** The confirmation email: every line, the discount, VAT and the total paid. */
+/** Sent when an order is paid (the file name is the status): the confirmation email, every line, the discount, VAT and the total paid. */
 export function orderConfirmation(order: OrderView) {
 	const money = (minor: number) =>
 		formatMoney(minor, order.currency, policy.messageLocale)
