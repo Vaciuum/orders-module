@@ -1,10 +1,10 @@
 import { z } from "zod"
+import { policy } from "../policy.ts"
 import { email } from "./email.ts"
 
 const item = z.object({
 	productId: z.string().min(1),
-	// int32 is the range of the quantity column, not an invented cap.
-	quantity: z.int32().positive(),
+	quantity: z.int().positive().max(policy.maxQuantityPerLine),
 })
 
 const eachProductOnce = (items: z.infer<typeof item>[]) =>

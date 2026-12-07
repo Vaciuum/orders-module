@@ -1,8 +1,8 @@
 # dependencies
 node_modules/
 
-# build output (x/ is what the client compiles down to) and tool caches
-x/
+# build output (dist/ is what the client compiles down to) and tool caches
+dist/
 .vite/
 coverage/
 

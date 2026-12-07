@@ -4,12 +4,14 @@ import { httpRemote } from "@e280/renraku"
 import type { OrdersApi } from "#shared/api.ts"
 import { app } from "../api/app.ts"
 
-const postJson = (body?: object) =>
-	body && {
-		method: "POST",
-		headers: { "content-type": "application/json" },
-		body: JSON.stringify(body),
-	}
+const postJson = (body?: object | string) =>
+	body === undefined
+		? undefined
+		: {
+				method: "POST",
+				headers: { "content-type": "application/json" },
+				body: typeof body === "string" ? body : JSON.stringify(body),
+			}
 
 /** Starts the API on a free port for this test file; `rest` and `remote` reach its two doors. */
 export function useDoors() {
@@ -19,7 +21,7 @@ export function useDoors() {
 	before(() => new Promise((ready) => server.once("listening", ready)))
 	after(() => server.close())
 	return {
-		rest: (path: string, body?: object) =>
+		rest: (path: string, body?: object | string) =>
 			fetch(`${base()}/api${path}`, postJson(body)),
 		webhook: (path: string, body: object) =>
 			fetch(`${base()}/webhooks${path}`, postJson(body)),

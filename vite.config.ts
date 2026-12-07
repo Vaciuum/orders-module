@@ -11,7 +11,7 @@ export default defineConfig(({ mode }) => {
 		envDir: repo,
 		cacheDir: `${repo}/node_modules/.vite`,
 		plugins: [react()],
-		build: { outDir: `${repo}/x`, emptyOutDir: true },
+		build: { outDir: `${repo}/dist`, emptyOutDir: true },
 		server: { proxy: { "/rpc": `http://localhost:${API_PORT}` } },
 	}
 })

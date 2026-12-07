@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
+import { policy } from "#shared/policy.ts"
 import { given } from "../testing/given.ts"
 import { useDoors } from "../testing/useDoors.ts"
 import { useTestDatabase } from "../testing/useTestDatabase.ts"
@@ -28,7 +29,7 @@ test("REST and RPC answer the same operation with the same JSON", async () => {
 	)
 })
 
-for (const quantity of [-1, 1.5, 2 ** 31]) {
+for (const quantity of [-1, 1.5, policy.maxQuantityPerLine + 1]) {
 	test(`quantity ${quantity}: 400 over REST, the same code over RPC`, async () => {
 		const input = {
 			email: "anna@example.com",
@@ -55,4 +56,14 @@ test("the order in the path wins over one in the body", async () => {
 		(await (await rest(`/orders/${order.id}/payments`, body)).json()).id,
 		order.id,
 	)
+})
+
+test("the most one line may hold is accepted", async () => {
+	await given.customer()
+	await given.product({ allowSellingWhenOutOfStock: true })
+	const items = [
+		{ productId: "prd_chair", quantity: policy.maxQuantityPerLine },
+	]
+	const response = await rest("/quote", { email: "anna@example.com", items })
+	assert.equal(response.status, 200)
 })

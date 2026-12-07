@@ -1,4 +1,5 @@
 import { formatMoney } from "#lib/formatMoney/formatMoney.ts"
+import { policy } from "#shared/policy.ts"
 import type { ProductView } from "#shared/views/ProductView.ts"
 
 type Props = {
@@ -14,7 +15,8 @@ const availability = (product: ProductView) => {
 
 export function ProductCard({ product, quantity, onChange }: Props) {
 	const canAdd =
-		product.allowSellingWhenOutOfStock || quantity < product.inStock
+		quantity < policy.maxQuantityPerLine &&
+		(product.allowSellingWhenOutOfStock || quantity < product.inStock)
 	return (
 		<article className="card product">
 			<h2>{product.name}</h2>

@@ -1,3 +1,4 @@
+import { policy } from "#shared/policy.ts"
 import type { ProductView } from "#shared/views/ProductView.ts"
 import type { useCart } from "../../state/useCart.ts"
 
@@ -23,6 +24,7 @@ export function CartLines({ cart, products }: Props) {
 						<button
 							type="button"
 							aria-label="One more"
+							disabled={quantity >= policy.maxQuantityPerLine}
 							onClick={() => cart.setQuantity(productId, quantity + 1)}
 						>
 							+

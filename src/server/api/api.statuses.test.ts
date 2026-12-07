@@ -33,3 +33,12 @@ test("a request the order's current state blocks: 409", async () => {
 	assert.equal(response.status, 409)
 	assert.equal((await response.json()).code, "WRONG_STATUS")
 })
+
+test("a body that isn't JSON: 400, the client's input, not a server error", async () => {
+	const response = await rest("/quote", "{not json")
+	assert.equal(response.status, 400)
+	assert.deepEqual(await response.json(), {
+		code: "INVALID_INPUT",
+		fields: ["body"],
+	})
+})
