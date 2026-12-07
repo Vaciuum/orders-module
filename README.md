@@ -6,7 +6,7 @@ Orders for an e-commerce app with existing customers and products: a live quote,
 
 ## Setup
 
-Needs Node.js 25 or newer and Docker.
+Needs Node.js 26 or newer and Docker.
 
 ```sh
 npm install
