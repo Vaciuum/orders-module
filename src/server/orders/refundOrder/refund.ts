@@ -1,8 +1,8 @@
 import type { z } from "zod"
-import { named } from "#lib/named.ts"
+import { getByName } from "#lib/getByName/getByName.ts"
 import type { refundInput } from "#shared/schemas/refundInput.ts"
 import { paymentProviders } from "../../providers/payment.ts"
-import type { Settlement } from "../settle/Settlement.ts"
+import type { Settlement } from "../common/settle/Settlement.ts"
 import { successfulCharge } from "./successfulCharge.ts"
 
 /** A full refund goes back to whichever provider took the money. */
@@ -23,7 +23,7 @@ export const refund: Settlement<z.output<typeof refundInput>> = {
 		}
 		return {
 			provider,
-			...(await named(paymentProviders, provider).refund(request)),
+			...(await getByName(paymentProviders, provider).refund(request)),
 		}
 	},
 }

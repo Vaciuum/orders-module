@@ -1,8 +1,8 @@
-import { requiredEnv } from "#lib/requiredEnv.ts"
+import { readEnv } from "#lib/readEnv/readEnv.ts"
 import type { Sender } from "../Sender.ts"
 
 /** The share of sends that fail on purpose, to show retries working. */
-const failureRate = Number(requiredEnv("SIMULATED_EMAIL_FAILURE_RATE"))
+const failureRate = Number(readEnv("SIMULATED_EMAIL_FAILURE_RATE"))
 
 /** Simulated email: printed to the worker's output instead of sent. */
 export const email: Sender = {

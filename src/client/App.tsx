@@ -1,10 +1,10 @@
-import { useRoute } from "./app/useRoute.ts"
-import { useStored } from "./app/useStored.ts"
-import { EmailScreen } from "./screens/EmailScreen.tsx"
-import { Header } from "./screens/Header.tsx"
-import { OrderScreen } from "./screens/OrderScreen.tsx"
-import { OrdersScreen } from "./screens/OrdersScreen.tsx"
-import { ShopScreen } from "./screens/ShopScreen.tsx"
+import { Header } from "./screens/common/Header.tsx"
+import { EmailScreen } from "./screens/EmailScreen/EmailScreen.tsx"
+import { OrderScreen } from "./screens/OrderScreen/OrderScreen.tsx"
+import { OrdersScreen } from "./screens/OrdersScreen/OrdersScreen.tsx"
+import { ShopScreen } from "./screens/ShopScreen/ShopScreen.tsx"
+import { useRoute } from "./state/useRoute.ts"
+import { useStored } from "./state/useStored.ts"
 
 const screens = { shop: ShopScreen, orders: OrdersScreen, order: OrderScreen }
 

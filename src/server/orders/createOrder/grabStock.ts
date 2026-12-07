@@ -1,6 +1,6 @@
 import type { Database } from "../../db/Database.ts"
-import { Refusal } from "../../Refusal.ts"
-import { byProductId } from "../byProductId.ts"
+import { byProductId } from "../common/byProductId.ts"
+import { Refusal } from "../common/Refusal.ts"
 
 type Line = { productId: string; productName: string; quantity: number }
 
@@ -19,6 +19,6 @@ export async function grabStock(db: Database, lines: Line[]) {
 			)
 			.executeTakeFirst()
 		if (taken.numUpdatedRows === 0n)
-			throw new Refusal(`Not enough ${line.productName} in stock`)
+			throw new Refusal({ code: "SOLD_OUT", product: line.productName })
 	}
 }

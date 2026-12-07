@@ -1,15 +1,15 @@
 import type { ErrorRequestHandler } from "express"
-import { clientError } from "../clientError.ts"
+import type { ApiError } from "#shared/answer/ApiError.ts"
 
-/** Turns a failed operation into its HTTP status and the message the client may see. */
+const unexpected: ApiError = { code: "UNEXPECTED" }
+
+/** For a failure before any operation runs, like a body that isn't JSON: logged, and answered with no detail. */
 export const answerError: ErrorRequestHandler = (
 	error,
 	_request,
 	response,
 	_next,
 ) => {
-	const visible = clientError(error)
-	response
-		.status(visible?.status ?? 500)
-		.json({ error: visible?.message ?? "Something went wrong" })
+	console.error(error)
+	response.status(500).json(unexpected)
 }

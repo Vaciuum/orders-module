@@ -12,18 +12,19 @@ test("lists only products priced in the customer's currency, at that price", asy
 	await given.product()
 	await given.product({ id: "prd_pounds_only", priceList: { gbpMinor: 500 } })
 	const products = await operations.listProducts.call({ email })
+	assert.ok(products.ok)
 	assert.deepEqual(
-		products.map((p) => [p.id, p.currency, p.priceMinor]),
+		products.value.map((p) => [p.id, p.currency, p.priceMinor]),
 		[["prd_chair", "EUR", 12_000]],
 	)
 })
 
 test("tells a customer we don't deliver to before they shop", async () => {
 	await given.customer({ deliveryCountry: "FR" })
-	await assert.rejects(
-		operations.listProducts.call({ email }),
-		/don't deliver to FR/,
-	)
+	assert.deepEqual(await operations.listProducts.call({ email }), {
+		ok: false,
+		error: { code: "NOT_DELIVERED", country: "FR" },
+	})
 })
 
 test("lists the customer's own orders, newest first, with statuses as of now", async () => {
@@ -35,8 +36,9 @@ test("lists the customer's own orders, newest first, with statuses as of now", a
 	await given.order({ email: "ben@example.com" })
 	await given.pastDeadline(first.id)
 	const list = await operations.listOrders.call({ email })
+	assert.ok(list.ok)
 	assert.deepEqual(
-		list.map((o) => [o.id, o.paymentStatus, o.orderStatus]),
+		list.value.map((o) => [o.id, o.paymentStatus, o.orderStatus]),
 		[
 			[second.id, "unpaid", "pending"],
 			[first.id, "expired", "abandoned"],

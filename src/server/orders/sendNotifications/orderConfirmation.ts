@@ -1,4 +1,4 @@
-import { formatMoney } from "#lib/formatMoney.ts"
+import { formatMoney } from "#lib/formatMoney/formatMoney.ts"
 import type { OrderView } from "#shared/views/OrderView.ts"
 import { policy } from "../../policy.ts"
 

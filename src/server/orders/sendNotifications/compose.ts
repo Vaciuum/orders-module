@@ -1,6 +1,6 @@
-import { named } from "#lib/named.ts"
+import { getByName } from "#lib/getByName/getByName.ts"
 import type { Database } from "../../db/Database.ts"
-import { viewOrder } from "../viewOrder.ts"
+import { viewOrder } from "../common/viewOrder/viewOrder.ts"
 import type { claimDue } from "./claimDue.ts"
 import { orderConfirmation } from "./orderConfirmation.ts"
 
@@ -12,7 +12,7 @@ const messages: Record<string, typeof orderConfirmation> = {
 }
 
 export async function compose(db: Database, due: Due) {
-	const message = named(
+	const message = getByName(
 		messages,
 		due.toStatus,
 	)(await viewOrder(db, due.orderId))

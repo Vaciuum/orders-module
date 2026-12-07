@@ -1,5 +1,5 @@
 import { sql } from "kysely"
-import { Refusal } from "../../Refusal.ts"
+import { Refusal } from "../../orders/common/Refusal.ts"
 import type { Database } from "../Database.ts"
 
 /** The customer with this email, with the database clock's `now`; `lock` holds the row. */
@@ -14,7 +14,6 @@ export async function customerByEmail(
 		.select(sql<Date>`now()`.as("now"))
 		.where("email", "=", email)
 	const customer = await (lock ? query.forUpdate() : query).executeTakeFirst()
-	if (!customer)
-		throw new Refusal(`There is no customer with the email ${email}`)
+	if (!customer) throw new Refusal({ code: "UNKNOWN_EMAIL", email })
 	return customer
 }

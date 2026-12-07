@@ -1,5 +1,5 @@
 import type { Database } from "../../db/Database.ts"
-import { Refusal } from "../../Refusal.ts"
+import { Refusal } from "../common/Refusal.ts"
 
 /** Points the coupon at the order, only if it is still free. */
 export async function holdCoupon(
@@ -17,5 +17,5 @@ export async function holdCoupon(
 		.where("orderId", "is", null)
 		.executeTakeFirst()
 	if (held.numUpdatedRows === 0n)
-		throw new Refusal(`Coupon ${code} is already used by another order`)
+		throw new Refusal({ code: "COUPON_IN_USE", coupon: code })
 }

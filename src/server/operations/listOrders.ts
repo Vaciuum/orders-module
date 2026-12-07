@@ -1,9 +1,9 @@
-import { iso } from "#lib/iso.ts"
+import { formatTime } from "#lib/formatTime/formatTime.ts"
 import type { OrderSummary } from "#shared/views/OrderSummary.ts"
 import { db } from "../db/connection.ts"
 import { customerByEmail } from "../db/functions/customerByEmail.ts"
 import { ordersOf } from "../db/functions/ordersOf.ts"
-import { orderStatusOf } from "../orders/transition/orderStatusOf.ts"
+import { orderStatusOf } from "../orders/common/transition/orderStatusOf.ts"
 
 /** Find the customer → their orders, with both statuses. */
 export async function listOrders({
@@ -15,7 +15,7 @@ export async function listOrders({
 	const rows = await ordersOf(db, customer.id)
 	return rows.map(({ createdAt, paymentStatus, ...order }) => ({
 		...order,
-		createdAt: iso(createdAt),
+		createdAt: formatTime(createdAt),
 		paymentStatus,
 		orderStatus: orderStatusOf[paymentStatus],
 	}))

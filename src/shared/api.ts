@@ -1,4 +1,5 @@
 import type { z } from "zod"
+import type { Answer } from "./answer/Answer.ts"
 import type { createOrderInput } from "./schemas/createOrderInput.ts"
 import type { customerInput } from "./schemas/customerInput.ts"
 import type { orderInput } from "./schemas/orderInput.ts"
@@ -12,13 +13,13 @@ import type { Quote } from "./views/Quote.ts"
 
 type In<Schema extends z.ZodType> = z.input<Schema>
 
-/** Every operation a client can call: its name, input and output. */
+/** Every operation a client can call: its name, input, and the answer it gives. */
 export type OrdersApi = {
-	listProducts(input: In<typeof customerInput>): Promise<ProductView[]>
-	quoteOrder(input: In<typeof quoteInput>): Promise<Quote>
-	createOrder(input: In<typeof createOrderInput>): Promise<OrderView>
-	listOrders(input: In<typeof customerInput>): Promise<OrderSummary[]>
-	getOrder(input: In<typeof orderInput>): Promise<OrderView>
-	payOrder(input: In<typeof payInput>): Promise<OrderView>
-	refundOrder(input: In<typeof refundInput>): Promise<OrderView>
+	listProducts(input: In<typeof customerInput>): Promise<Answer<ProductView[]>>
+	quoteOrder(input: In<typeof quoteInput>): Promise<Answer<Quote>>
+	createOrder(input: In<typeof createOrderInput>): Promise<Answer<OrderView>>
+	listOrders(input: In<typeof customerInput>): Promise<Answer<OrderSummary[]>>
+	getOrder(input: In<typeof orderInput>): Promise<Answer<OrderView>>
+	payOrder(input: In<typeof payInput>): Promise<Answer<OrderView>>
+	refundOrder(input: In<typeof refundInput>): Promise<Answer<OrderView>>
 }

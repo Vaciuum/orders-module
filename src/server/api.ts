@@ -1,7 +1,7 @@
-import { requiredEnv } from "#lib/requiredEnv.ts"
+import { readEnv } from "#lib/readEnv/readEnv.ts"
 import { app } from "./api/app.ts"
 
-const port = Number(requiredEnv("API_PORT"))
+const port = Number(readEnv("API_PORT"))
 app.listen(port, () =>
 	console.log(`API on http://localhost:${port}: REST /api, RPC /rpc`),
 )

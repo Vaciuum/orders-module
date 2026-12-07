@@ -1,13 +1,13 @@
 import type { z } from "zod"
-import { named } from "#lib/named.ts"
-import { requiredEnv } from "#lib/requiredEnv.ts"
+import { getByName } from "#lib/getByName/getByName.ts"
+import { readEnv } from "#lib/readEnv/readEnv.ts"
 import type { payInput } from "#shared/schemas/payInput.ts"
 import { paymentProviders } from "../../providers/payment.ts"
-import type { Settlement } from "../settle/Settlement.ts"
+import type { Settlement } from "../common/settle/Settlement.ts"
 
 /** New payments go to the provider named by the environment; a wrong name stops startup. */
-const provider = requiredEnv("PAYMENT_PROVIDER")
-const charging = named(paymentProviders, provider)
+const provider = readEnv("PAYMENT_PROVIDER")
+const charging = getByName(paymentProviders, provider)
 
 export const charge: Settlement<z.output<typeof payInput>> = {
 	kind: "charge",
