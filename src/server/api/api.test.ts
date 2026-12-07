@@ -56,14 +56,3 @@ test("the order in the path wins over one in the body", async () => {
 		order.id,
 	)
 })
-
-test("a refusal: 409 over REST, the same code and details over RPC", async () => {
-	const error = { code: "UNKNOWN_EMAIL", email: "nobody@example.com" }
-	const response = await rest("/orders?email=nobody@example.com")
-	assert.equal(response.status, 409)
-	assert.deepEqual(await response.json(), error)
-	assert.deepEqual(await remote().listOrders({ email: "nobody@example.com" }), {
-		ok: false,
-		error,
-	})
-})

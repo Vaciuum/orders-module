@@ -6,6 +6,8 @@ import type { Database } from "../Database.ts"
 type Queue = "payments" | "notifications"
 type Wait = { firstMs: number; longestMs?: number }
 
+/** Rows are named by `ctid`, Postgres's address for a row, so one lease serves every queue whatever its key
+ * (payments have an `id`, notifications an event and a channel). Safe: it is read and used in one transaction, the row locked. */
 const nextDue = (trx: Database, queue: Queue, waiting: RawBuilder<unknown>) =>
 	sql<{ ctid: string; attempts: number }>`
 		SELECT ctid, attempts FROM ${sql.table(queue)}

@@ -53,6 +53,6 @@ export const statusChanges: Transition[] = [
 			releaseStock,
 			releaseCoupon,
 		],
-		notify: [],
+		notify: ["email"],
 	},
 ]

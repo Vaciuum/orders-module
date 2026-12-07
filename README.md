@@ -7,7 +7,7 @@ The Orders module for an e-commerce app with existing customers and products: a 
 | 7.1 Order creation     | quote, create                                            | `server/orders/`                                  |
 | 7.2 Order payments     | pay, retry, expire after 10 minutes                      | `server/payments/`, `server/orders/expireOrders/` |
 | 7.3 Order confirmation | the confirmation email, its retries and delivery reports | `server/notifications/`                           |
-| 7.4 Refunds            | full refund                                              | `server/payments/refundOrder/`                    |
+| 7.4 Refunds            | full refund and its email                                | `server/payments/refundOrder/`                    |
 | 7.5 Order management   | list, view, available actions (pay, refund, cancel)      | `server/operations/`, `client/`                   |
 
 **Stack:** Node.js + TypeScript (run natively, no build step), React + Vite, PostgreSQL, Kysely, zod, Express 5 (REST) and [`@e280/renraku`](https://github.com/e280/renraku) (RPC, a library I helped design), Biome, `node:test`.
@@ -82,17 +82,17 @@ flowchart LR
 	Workers -.-> Logs
 ```
 
-| Component                              | Responsibility                                                                                                  |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Load balancer                          | HTTPS, serves the web app, spreads requests over the API instances.                                             |
-| Adapters                               | Translate HTTP to operations. Both are built from one list, so a new operation needs no route written by hand.  |
-| Operations                             | Validate input (zod) and answer `{ ok, value }` or `{ ok: false, error: { code, … } }`.                         |
-| Order pipelines                        | Quote, create, pay, refund, expire. Each is one database transaction.                                           |
-| PostgreSQL                             | The only source of truth, and the message queue: unsent confirmation emails and pending payment calls are rows. |
-| Expiry job (scheduled)                 | Expires unpaid orders past their deadline and releases their stock and coupon.                                  |
-| Order confirmation worker (background) | Sends unsent confirmation emails and retries each until it is sent, the wait doubling up to 10 minutes.         |
-| Payment retry job (scheduled)          | Re-sends payment calls that got no clear answer, with their original key, until the provider gives one.         |
-| Payment provider, email service        | Outside services, each behind one plugin file. Their late answers come back by webhook.                         |
+| Component                              | Responsibility                                                                                                                      |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Load balancer                          | HTTPS, serves the web app, spreads requests over the API instances.                                                                 |
+| Adapters                               | Translate HTTP to operations. Both are built from one list, so a new operation needs no route written by hand.                      |
+| Operations                             | Validate input (zod) and answer `{ ok, value }` or `{ ok: false, error: { code, … } }`.                                             |
+| Order pipelines                        | Quote, create, pay, refund, expire. Each is one database transaction.                                                               |
+| PostgreSQL                             | The only source of truth, and the message queue: unsent emails and pending payment calls are rows.                                  |
+| Expiry job (scheduled)                 | Expires unpaid orders past their deadline and releases their stock and coupon.                                                      |
+| Order confirmation worker (background) | Sends unsent emails (the confirmation, and the refund email) and retries each until it is sent, the wait doubling up to 10 minutes. |
+| Payment retry job (scheduled)          | Re-sends payment calls that got no clear answer, with their original key, until the provider gives one.                             |
+| Payment provider, email service        | Outside services, each behind one plugin file. Their late answers come back by webhook.                                             |
 
 |                                             | Locally                              | In production                                 |
 | ------------------------------------------- | ------------------------------------ | --------------------------------------------- |
@@ -105,6 +105,7 @@ flowchart LR
 
 - **The database decides.** The client sends only what the customer wants; prices, VAT, stock and every time check come from the server and the database clock.
 - **One commit per change.** Stock is taken only if enough is left, so two buyers of the last item get one order and one "sold out". Rows are always locked in the same order, so jobs never deadlock.
+- **Each step is its own file, named for what it does.** A pipeline's top file lists its steps in order: `createOrder.ts` is replay → price → save → take stock → hold coupon. A folder listing shows the steps without opening a file.
 - **An order holds its stock and coupon for 10 minutes.** A price preview uses the same pricing without holding anything.
 - **One function makes every status change**, from one table: unpaid → paid, expired or cancelled; paid → refunded. Cancelling does what expiry does. Counters, stock, coupon, history and emails change in the same commit.
 - **A payment is written down before the provider is called**, and its answer applied after. No answer isn't a decline: the retry job asks again with the same key, and late answers can also come by webhook. Money that lands after an order expired is given back.
@@ -135,7 +136,7 @@ What I built beyond the brief, and what I chose against.
 - A coupon serves one order. It is held at creation, used on payment, and released on expiry or refund.
 - A refund returns stock and coupon and lowers `completedOrdersCount`; expiry or a cancel raises `abandonedOrdersCount`.
 - A declined card leaves the order unpaid, and the customer can try again until the deadline.
-- No data files were attached to the brief. Fena told me to write my own, so I did.
+- No data files came with the brief. I asked and was told to make my own, so I wrote seed data in the formats from sections 6.1 and 6.2 (`src/server/db/seed/`).
 
 ## Known limitations
 
@@ -160,7 +161,7 @@ The tests run against a real Postgres rather than mocks, because the main risks 
   - the retry worker resolves a pending call once, even with two workers
   - webhooks complete or decline a payment, and a repeat changes nothing
 - **Money:** VAT on the discounted amount, rounding at exactly half a cent, and category coupons.
-- **Emails:** a failed send doesn't affect the payment and is retried until it's sent, the wait never past 10 minutes. Two workers send each email once, and the email is sent with no lock held. Delivery reports are kept, a repeat changes nothing, and a delivered email is never sent again. An address the service refuses is marked bounced and never retried.
+- **Emails:** a failed send doesn't affect the payment and is retried until it's sent, the wait never past 10 minutes. Two workers send each email once, and the email is sent with no lock held. Delivery reports are kept, a repeat changes nothing, and a delivered email is never sent again. An address the service refuses is marked bounced and never retried. A refund sends its own email.
 - **API:** every refusal returns its code, REST and RPC give the same answers, and bad input or a crash reveals no internals.
 - **Providers:** every payment provider and email sender passes the same contract tests, including pending answers and forged webhooks.
 
@@ -173,7 +174,7 @@ The tests run against a real Postgres rather than mocks, because the main risks 
 - **Emails:** a real email service that supports dedupe keys, instead of printing. The brief says not to lose notifications, which I assume matters more than a rare duplicate, so an email is retried if the worker crashes mid-send. Every send already carries a dedupe key, so the service drops that repeat. Its delivery and bounce webhooks are verified in `parseWebhook`.
 - **Security:** authentication, rate limiting at the load balancer, and a secrets manager instead of `.env`.
 - **Database:** managed Postgres with backups and connection pooling. Migrations run by CI/CD before each deploy.
-- **Logs and alerts:** every process writes JSON log lines with the order id; the platform collects them in one searchable place (e.g. CloudWatch, Grafana Loki). Alerts for failed payments, emails failing for a long time, and stalled workers.
+- **Logs and alerts:** every process writes JSON log lines with the order id; the platform collects them in one searchable place (e.g. CloudWatch, Grafana Loki). Alerts for failed payments, payments or emails stuck for a long time, and stalled workers: that is where a person steps in.
 
 ## AI-assisted development
 
@@ -181,8 +182,13 @@ I designed the system and made every decision: the architecture, the data model,
 
 I used Claude Code to research options and check them against sources, and to write the code to my design, test-first. I reviewed every change and can explain all of the code.
 
-A few of my prompts (spelling fixed):
+A few of my prompts, one for each use the brief lists (spelling fixed):
 
 - **Planning:** "The client can change at any time; the truth lives in the database only." → The client sends only what the customer wants; prices, stock and times come from the server.
-- **Pushing back:** "Why can't we write our own worker? It's a simple job." → An AI review suggested a job-queue library; I kept a small worker of our own.
+- **Research:** "Please do not guess, do research." → VAT follows HMRC VAT Notice 700 (discount before VAT, round half up), and each country's rate has its start date.
+- **Implementing:** "Make sure to reuse what we have." → Emails and payment retries share one "take the next due row" step instead of two copies.
 - **Reviewing:** "What if it's a bad email? Then it would keep retrying, no?" → It would. Now an address the email service refuses is marked bounced and never retried.
+- **Catching the AI out:** it agreed to let a payment still pending at the deadline finish. I asked: "Then what is the 10-minute timer for?" → Orders expire on time, and money that arrives later is given back automatically.
+- **Pushing back:** "Why can't we write our own worker? It's a simple job." → An AI review suggested a job-queue library; I kept a small worker of our own.
+
+I also had separate AI reviews of the finished repo, and checked every finding against the code and the brief before changing anything.
