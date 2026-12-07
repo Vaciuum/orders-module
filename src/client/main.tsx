@@ -6,6 +6,7 @@ import "./styles/controls.css"
 import "./styles/layout.css"
 import "./styles/shop.css"
 import "./styles/order.css"
+import "./styles/totals.css"
 
 createRoot(document.getElementById("root") as HTMLElement).render(
 	<StrictMode>

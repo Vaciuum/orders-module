@@ -8,7 +8,7 @@ The Orders module for an e-commerce app with existing customers and products: a 
 | 7.2 Order payments     | pay, retry, expire after 10 minutes                      | `server/payments/`, `server/orders/expireOrders/` |
 | 7.3 Order confirmation | the confirmation email, its retries and delivery reports | `server/notifications/`                           |
 | 7.4 Refunds            | full refund                                              | `server/payments/refundOrder/`                    |
-| 7.5 Order management   | list, view, available actions                            | `server/operations/`, `client/`                   |
+| 7.5 Order management   | list, view, available actions (pay, refund, cancel)      | `server/operations/`, `client/`                   |
 
 **Stack:** Node.js + TypeScript (run natively, no build step), React + Vite, PostgreSQL, Kysely, zod, Express 5 (REST) and [`@e280/renraku`](https://github.com/e280/renraku) (RPC, a library my team built), Biome, `node:test`.
 
@@ -19,19 +19,45 @@ Needs Node.js 26 or newer and Docker.
 ```sh
 npm install
 cp .env.example .env
-npm run setup     # Postgres in Docker (port 5433), migrations, seed data
-npm run dev       # API :3000, web app :5173, expiry job, confirmation worker, payment retry job
+npm run setup     # starts Postgres, creates the tables, adds test data
+npm run dev       # starts the API, the web app and the background jobs
 ```
 
-Open http://localhost:5173.
+Open http://localhost:5173 and enter one of these emails:
 
-- **Customers:** `anna@example.ie` (Ireland, EUR, has coupons), `ben@example.co.uk` (UK, GBP, has coupons), `chloe@example.com` (UK, EUR).
-- **Cards:** one ending `4242` is approved; one ending `0002` is declined; one ending `3155` waits for the bank. Its payment stays pending until the simulated bank's webhook arrives:
-  `curl -X POST localhost:3000/webhooks/payments/simulatedCard -H 'content-type: application/json' -d '{"reference":"sim_charge_<idempotency key>","outcome":"succeeded"}'`
-- **Emails** are printed in the `confirmations` process output. About 30% fail on purpose to show retries (`SIMULATED_EMAIL_FAILURE_RATE` in `.env`, `0` to turn off).
-  A delivery report from the (simulated) email service, with the key printed beside the email:
-  `curl -X POST localhost:3000/webhooks/notifications/email -H 'content-type: application/json' -d '{"dedupeKey":"<key>","status":"delivered"}'`
-- **Tests:** `npm test` (uses a separate `orders_test` database). `npm run check` runs lint, types and tests.
+| Customer            | Country | Currency | Coupons |
+| ------------------- | ------- | -------- | ------- |
+| `anna@example.ie`   | Ireland | EUR      | 3       |
+| `ben@example.co.uk` | UK      | GBP      | 2       |
+| `chloe@example.com` | UK      | EUR      | none    |
+
+Pay with a test card (the pay form has a button for each):
+
+| Card ending | Result                                       |
+| ----------- | -------------------------------------------- |
+| `4242`      | approved                                     |
+| `0002`      | declined                                     |
+| `3155`      | stays pending until the bank answers (below) |
+
+**Make the bank answer a pending payment:** copy the `ref` shown on the order page, then run
+
+```sh
+curl -X POST localhost:3000/webhooks/payments/simulatedCard \
+  -H 'content-type: application/json' \
+  -d '{"reference":"<ref>","outcome":"succeeded"}'
+```
+
+**Emails** are printed in the terminal, on the `confirmations` lines. About 30% fail on purpose to show retries; set `SIMULATED_EMAIL_FAILURE_RATE=0` in `.env` to turn that off.
+
+**Report an email as delivered:** copy the key in `[brackets]` beside the email, then run
+
+```sh
+curl -X POST localhost:3000/webhooks/notifications/email \
+  -H 'content-type: application/json' \
+  -d '{"dedupeKey":"<key>","status":"delivered"}'
+```
+
+**Tests:** `npm test` (uses a separate `orders_test` database). `npm run check` runs lint, types and tests.
 
 ## Architecture
 
@@ -72,17 +98,17 @@ flowchart LR
 
 ## Decisions
 
-- **The database decides.** The client sends only intent (products, quantities, coupon); prices, VAT, totals, stock and every time check come from the server and the database clock.
-- **One commit per change.** Stock is taken with a conditional update (`in_stock >= qty`), so two buyers of the last item get one order and one "sold out". The customer row is always locked before any product row, products in id order, and the coupon last, so concurrent jobs never deadlock.
-- **Holds, not cart reservations.** Creating an order holds stock and coupon until `expires_at`, fixed at creation. A price preview (`quoteOrder`) uses the same pricing without holding anything.
-- **Every status change goes through one function** (`changeStatus`), driven by a table: unpaid → paid, unpaid → expired, paid → refunded. It updates counters, releases stock and coupon, records history and queues emails in the same commit.
-- **A payment is written down before the provider is called.** Commit 1 records the attempt as pending; the provider is called with no lock held; commit 2 applies its answer. A timeout isn't a decline: the attempt stays pending, and the retry worker re-sends it with the same key, which is definitive even if the provider never saw the first call. Late answers can also arrive by webhook, through the same apply step. Only one charge per order can be in flight, and money that lands after the order expired is given back automatically.
-- **Emails are written in the payment's commit and sent later.** A crash never loses one; a failed send never affects the payment. Two workers never send the same email (`SKIP LOCKED`). Sent means the email service accepted it; its later report (delivered or bounced) arrives by webhook and is kept on the email. A delivery also marks it sent, so it isn't sent twice.
-- **Idempotency keys** on create, pay and refund: a double click does the work once and returns the same result.
-- **Money in integer minor units.** VAT is charged on the discounted amount and rounded half up, per HMRC VAT Notice 700 §7.3.2 and §17.6. VAT rates per country (GB 20%, IE 23%) live in `server/policy.ts` with their start dates.
-- **Errors are shared codes** (`shared/answer/ApiError.ts`). The server never words them; the client turns each code into a sentence, and the build fails if one is missing.
-- **A real provider needs only its own API code and a translation layer.** Each provider is one plugin file (`providers/payments/plugins/`, `providers/notifications/plugins/`) that translates between that provider's API and our contract: `charge`, `refund` and `parseWebhook` for payments; `recipientFor`, `send` and `parseWebhook` for messages. The core, the queues, retries and webhooks stay unchanged; its API key and webhook secret go in the environment. Webhooks reach the plugin with the raw body, so it can verify the provider's signature, and one contract test runs against every plugin.
-- **Why two API styles:** REST lets anyone try the API with curl; RPC gives the React client typed calls. Both are thin and read the same operations list, so the core doesn't know either exists.
+- **The database decides.** The client sends only what the customer wants; prices, VAT, stock and every time check come from the server and the database clock.
+- **One commit per change.** Stock is taken only if enough is left, so two buyers of the last item get one order and one "sold out". Rows are always locked in the same order, so jobs never deadlock.
+- **An order holds its stock and coupon for 10 minutes.** A price preview uses the same pricing without holding anything.
+- **One function makes every status change**, from one table: unpaid → paid, expired or cancelled; paid → refunded. Cancelling does what expiry does. Counters, stock, coupon, history and emails change in the same commit.
+- **A payment is written down before the provider is called**, and its answer applied after. No answer isn't a decline: the retry job asks again with the same key, and late answers can also come by webhook. Money that lands after an order expired is given back.
+- **Emails are queued in the payment's commit and sent later**, so a crash never loses one and a failed send never touches the payment. Each is retried until sent; delivery reports arrive by webhook.
+- **Idempotency keys** on create, pay and refund: a double click does the work once.
+- **Money in whole pennies and cents.** VAT is charged on the discounted amount and rounded half up (HMRC VAT Notice 700). Rates per country live in `server/policy.ts`.
+- **Errors are shared codes.** The client words them, and the build fails if one is missing.
+- **A real provider needs only its own API code and a translation layer:** one plugin file per provider. The core stays unchanged; its keys go in the environment.
+- **Two API styles:** REST so anyone can try it with curl, RPC for typed calls from the React client. Both read the same operations list.
 
 ## Assumptions
 
@@ -90,9 +116,9 @@ flowchart LR
 - A product with no price in the customer's currency isn't sold to them; there is no currency conversion.
 - `allowSellingWhenOutOfStock` lets stock go below zero; otherwise a sale needs stock.
 - A coupon serves one order. It is held at creation, used on payment, and released on expiry or refund.
-- A refund returns stock and coupon and lowers `completedOrdersCount`; expiry raises `abandonedOrdersCount`.
+- A refund returns stock and coupon and lowers `completedOrdersCount`; expiry or a cancel raises `abandonedOrdersCount`.
 - A declined card leaves the order unpaid, and the customer can try again until the deadline.
-- No seed data came with the brief, so I wrote my own to the structures in sections 6.1 and 6.2 (Fena confirmed).
+- No seed data came with the brief, so I wrote my own.
 
 ## Known limitations
 
@@ -100,7 +126,7 @@ flowchart LR
 - **Simulated webhooks aren't signed:** a real provider's webhooks would be verified through the headers its `parseWebhook` receives.
 - **No authentication:** out of scope, so anyone who knows an email can see that customer's orders.
 - **Emails at least once:** a crash after sending but before marking it sent can send an email twice. Each send carries a dedupe key, so the provider can drop the repeat.
-- **No cancel, no currency choice:** a customer can't cancel an unpaid order (it expires within 10 minutes) or choose a currency (it comes from their account).
+- **No currency choice:** a customer can't choose a currency; it comes from their account.
 
 ## Tests
 
@@ -108,6 +134,7 @@ flowchart LR
 
 - **Race conditions:** two customers buying the last item, two orders taking the same products in opposite order, and a purchase racing the expiry sweep. No double sale, no deadlock.
 - **Expiry:** a payment after the deadline is refused, stock comes back exactly once, and the sweep skips an order that is being paid.
+- **Cancel:** gives back stock and coupon once, counts as abandoned, and is refused for a paid order or while a payment is in flight.
 - **Idempotency:** the same key creates, pays and refunds only once. Every status change run twice ends in the same state.
 - **Payments with a real provider in mind:**
   - an unreachable provider leaves the payment pending, with nothing rolled back

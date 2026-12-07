@@ -15,7 +15,7 @@ export type PaymentKind = "charge" | "refund";
 
 export type PaymentOutcome = "failed" | "pending" | "succeeded";
 
-export type PaymentStatus = "expired" | "paid" | "refunded" | "unpaid";
+export type PaymentStatus = "cancelled" | "expired" | "paid" | "refunded" | "unpaid";
 
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
 

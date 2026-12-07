@@ -1,10 +1,10 @@
 import type { Selectable } from "kysely"
 import { db } from "../../../db/connection.ts"
+import { lockOrder } from "../../../db/functions/lockOrder.ts"
 import type { Payments } from "../../../db/schema/database.ts"
 import { changeStatus } from "../../../orders/changeStatus/changeStatus.ts"
 import type { PaymentProvider } from "../../../providers/payments/contract.ts"
 import type { PaymentAction } from "../PaymentAction.ts"
-import { lockOrder } from "../recordAttempt/lockOrder.ts"
 import { giveBack } from "./giveBack.ts"
 import { recordAnswer } from "./recordAnswer.ts"
 

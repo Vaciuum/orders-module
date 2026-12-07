@@ -10,6 +10,7 @@ export type OrderView = Quote &
 			kind: string
 			outcome: string
 			provider: string
+			providerReference: string | null
 			occurredAt: string
 		}[]
 		history: { fromStatus: string; toStatus: string; occurredAt: string }[]

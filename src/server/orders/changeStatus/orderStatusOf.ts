@@ -6,4 +6,5 @@ export const orderStatusOf: Record<PaymentStatus, string> = {
 	paid: "completed",
 	expired: "abandoned",
 	refunded: "refunded",
+	cancelled: "cancelled",
 }

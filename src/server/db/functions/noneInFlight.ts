@@ -1,6 +1,6 @@
-import type { Database } from "../../../db/Database.ts"
-import type { PaymentKind } from "../../../db/schema/database.ts"
-import { Refusal } from "../../../orders/Refusal.ts"
+import { Refusal } from "../../orders/Refusal.ts"
+import type { Database } from "../Database.ts"
+import type { PaymentKind } from "../schema/database.ts"
 
 /** Refuses a second call of this kind while one is still waiting for its answer. */
 export async function noneInFlight(

@@ -17,7 +17,8 @@ export function OrderActivity({ order }: { order: OrderView }) {
 			{order.payments.map((payment) => (
 				<li key={payment.occurredAt + payment.kind}>
 					{when(payment.occurredAt)}: {payment.kind} {payment.outcome} (
-					{payment.provider})
+					{payment.provider}
+					{payment.providerReference && `, ref ${payment.providerReference}`})
 				</li>
 			))}
 			{order.history.map((event) => (

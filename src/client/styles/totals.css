@@ -1,0 +1,23 @@
+.totals {
+	margin: 0;
+	display: grid;
+	gap: 0.25rem;
+}
+.totals div {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+}
+.totals dd {
+	margin: 0;
+	font-variant-numeric: tabular-nums;
+}
+.totals .rule {
+	border-top: 1px solid var(--line);
+	padding-top: 0.5rem;
+	margin-top: 0.25rem;
+}
+.totals .total {
+	font-weight: 700;
+	font-size: 1.1rem;
+}

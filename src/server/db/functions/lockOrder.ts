@@ -1,6 +1,6 @@
-import type { Database } from "../../../db/Database.ts"
-import { paymentStatusNow } from "../../../db/functions/paymentStatusNow.ts"
-import { requireOrder } from "../../../orders/requireOrder.ts"
+import { requireOrder } from "../../orders/requireOrder.ts"
+import type { Database } from "../Database.ts"
+import { paymentStatusNow } from "./paymentStatusNow.ts"
 
 /** Holds the order row for this commit; the expiry sweep skips it meanwhile. */
 export async function lockOrder(db: Database, orderId: string) {

@@ -24,7 +24,7 @@ test("creates an unpaid order that holds stock and the coupon until its deadline
 	})
 	assert.equal(order.paymentStatus, "unpaid")
 	assert.equal(order.orderStatus, "pending")
-	assert.deepEqual(order.actions, ["pay"])
+	assert.deepEqual(order.actions, ["pay", "cancel"])
 	assert.equal(
 		Date.parse(order.expiresAt) - Date.parse(order.createdAt),
 		policy.orderExpiryMs,

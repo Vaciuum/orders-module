@@ -1,5 +1,5 @@
-import type { PaymentStatus } from "../../../db/schema/database.ts"
-import { Refusal } from "../../../orders/Refusal.ts"
+import type { PaymentStatus } from "../db/schema/database.ts"
+import { Refusal } from "./Refusal.ts"
 
 /** Refuses unless the order is in the status this change starts from. */
 export function mustBe(

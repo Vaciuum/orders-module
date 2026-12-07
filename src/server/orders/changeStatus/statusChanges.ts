@@ -14,7 +14,14 @@ type Transition = {
 	notify: string[]
 }
 
-/** Every allowed status change. A new status ("cancelled") is a new row here. */
+/** Giving up an unpaid order, whether its deadline passed or the customer cancelled: everything it held goes back. */
+const giveUp = [
+	adjustCounter("abandonedOrdersCount", 1),
+	releaseStock,
+	releaseCoupon,
+]
+
+/** Every allowed status change. A new status is a new row here. */
 export const statusChanges: Transition[] = [
 	{
 		from: "unpaid",
@@ -27,11 +34,14 @@ export const statusChanges: Transition[] = [
 		from: "unpaid",
 		to: "expired",
 		action: null,
-		effects: [
-			adjustCounter("abandonedOrdersCount", 1),
-			releaseStock,
-			releaseCoupon,
-		],
+		effects: giveUp,
+		notify: [],
+	},
+	{
+		from: "unpaid",
+		to: "cancelled",
+		action: "cancel",
+		effects: giveUp,
 		notify: [],
 	},
 	{

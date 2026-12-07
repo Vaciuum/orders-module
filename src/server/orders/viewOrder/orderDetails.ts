@@ -14,7 +14,7 @@ const lines = (eb: Orders) =>
 const payments = (eb: Orders) =>
 	eb
 		.selectFrom("payments")
-		.select(["kind", "outcome", "provider", "occurredAt"])
+		.select(["kind", "outcome", "provider", "providerReference", "occurredAt"])
 		.whereRef("payments.orderId", "=", "orders.id")
 		.orderBy("occurredAt")
 

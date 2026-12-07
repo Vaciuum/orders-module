@@ -39,4 +39,10 @@ export const operations = {
 		refundInput,
 		payments.refundOrder,
 	),
+	cancelOrder: operation(
+		"post",
+		"/orders/:orderId/cancel",
+		orderInput,
+		orders.cancelOrder,
+	),
 } satisfies { [Name in keyof OrdersApi]: { call: OrdersApi[Name] } }

@@ -55,7 +55,7 @@ test("a declined answer leaves the order unpaid and payable again", async () => 
 	await payments.receivePaymentAnswer(provider, answer, providers)
 	const view = await viewOrder(db, orderId)
 	assert.equal(view.paymentStatus, "unpaid")
-	assert.deepEqual(view.actions, ["pay"])
+	assert.deepEqual(view.actions, ["pay", "cancel"])
 })
 
 test("a reference that isn't ours is not applied", async () => {

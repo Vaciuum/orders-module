@@ -22,4 +22,5 @@ export type OrdersApi = {
 	getOrder(input: In<typeof orderInput>): Promise<Answer<OrderView>>
 	payOrder(input: In<typeof payInput>): Promise<Answer<OrderView>>
 	refundOrder(input: In<typeof refundInput>): Promise<Answer<OrderView>>
+	cancelOrder(input: In<typeof orderInput>): Promise<Answer<OrderView>>
 }
