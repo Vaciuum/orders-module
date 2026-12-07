@@ -10,7 +10,7 @@ The Orders module for an e-commerce app with existing customers and products: a 
 | 7.4 Refunds            | full refund                                              | `server/payments/refundOrder/`                    |
 | 7.5 Order management   | list, view, available actions (pay, refund, cancel)      | `server/operations/`, `client/`                   |
 
-**Stack:** Node.js + TypeScript (run natively, no build step), React + Vite, PostgreSQL, Kysely, zod, Express 5 (REST) and [`@e280/renraku`](https://github.com/e280/renraku) (RPC, a library my team built), Biome, `node:test`.
+**Stack:** Node.js + TypeScript (run natively, no build step), React + Vite, PostgreSQL, Kysely, zod, Express 5 (REST) and [`@e280/renraku`](https://github.com/e280/renraku) (RPC, a library I helped design), Biome, `node:test`.
 
 ## Setup
 
