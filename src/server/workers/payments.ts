@@ -4,7 +4,7 @@ import { policy } from "../policy.ts"
 import { paymentProviders } from "../providers/payments/installed.ts"
 
 console.log(
-	`payment retry worker started: ${Object.keys(paymentProviders).join(", ")}`,
+	`payment retry job started: ${Object.keys(paymentProviders).join(", ")}`,
 )
 await repeatingTimer(policy.paymentRetryEveryMs, async () => {
 	const retried = await payments.retryPayments()

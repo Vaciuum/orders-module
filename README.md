@@ -1,6 +1,14 @@
 # Orders module
 
-Orders for an e-commerce app with existing customers and products: a live quote, orders that hold stock and coupon for 10 minutes, simulated card payments, automatic expiry, confirmation emails with retries, and full refunds.
+The Orders module for an e-commerce app with existing customers and products: a live quote, orders that hold stock and coupon for 10 minutes, simulated card payments, automatic expiry, confirmation emails with retries, and full refunds.
+
+| Brief                  | Part of the Orders module                                | Code                                              |
+| ---------------------- | -------------------------------------------------------- | ------------------------------------------------- |
+| 7.1 Order creation     | quote, create                                            | `server/orders/`                                  |
+| 7.2 Order payments     | pay, retry, expire after 10 minutes                      | `server/payments/`, `server/orders/expireOrders/` |
+| 7.3 Order confirmation | the confirmation email, its retries and delivery reports | `server/notifications/`                           |
+| 7.4 Refunds            | full refund                                              | `server/payments/refundOrder/`                    |
+| 7.5 Order management   | list, view, available actions                            | `server/operations/`, `client/`                   |
 
 **Stack:** Node.js + TypeScript (run natively, no build step), React + Vite, PostgreSQL, Kysely, zod, Express 5 (REST) and [`@e280/renraku`](https://github.com/e280/renraku) (RPC, a library my team built), Biome, `node:test`.
 
@@ -12,7 +20,7 @@ Needs Node.js 26 or newer and Docker.
 npm install
 cp .env.example .env
 npm run setup     # Postgres in Docker (port 5433), migrations, seed data
-npm run dev       # API :3000, web app :5173, expiry, email and payment-retry workers
+npm run dev       # API :3000, web app :5173, expiry job, confirmation worker, payment retry job
 ```
 
 Open http://localhost:5173.
@@ -20,7 +28,7 @@ Open http://localhost:5173.
 - **Customers:** `anna@example.ie` (Ireland, EUR, has coupons), `ben@example.co.uk` (UK, GBP, has coupons), `chloe@example.com` (UK, EUR).
 - **Cards:** one ending `4242` is approved; one ending `0002` is declined; one ending `3155` waits for the bank. Its payment stays pending until the simulated bank's webhook arrives:
   `curl -X POST localhost:3000/webhooks/payments/simulatedCard -H 'content-type: application/json' -d '{"reference":"sim_charge_<idempotency key>","outcome":"succeeded"}'`
-- **Emails** are printed in the `email` process output. About 30% fail on purpose to show retries (`SIMULATED_EMAIL_FAILURE_RATE` in `.env`, `0` to turn off).
+- **Emails** are printed in the `confirmations` process output. About 30% fail on purpose to show retries (`SIMULATED_EMAIL_FAILURE_RATE` in `.env`, `0` to turn off).
   A delivery report from the (simulated) email service, with the key printed beside the email:
   `curl -X POST localhost:3000/webhooks/notifications/email -H 'content-type: application/json' -d '{"dedupeKey":"<key>","status":"delivered"}'`
 - **Tests:** `npm test` (uses a separate `orders_test` database). `npm run check` runs lint, types and tests.
@@ -37,23 +45,23 @@ flowchart LR
 	Orders -->|"one commit per change"| DB[("PostgreSQL")]
 	Orders -->|"no lock held"| Pay["PaymentProvider"]
 	Pay -.->|"webhooks: late answers"| Doors
-	Expiry["Expiry worker"] -->|"every minute"| DB
-	Mail["Email worker"] -->|"unsent emails"| DB
+	Expiry["Expiry job (scheduled)"] -->|"every minute"| DB
+	Mail["Order confirmation worker"] -->|"email queue"| DB
 	Mail --> Sender["Sender"]
 	Sender -.->|"webhooks: delivered or bounced"| Doors
-	Retry["Payment retry worker"] -->|"pending calls"| DB
+	Retry["Payment retry job (scheduled)"] -->|"pending calls"| DB
 	Retry --> Pay
 ```
 
-| Component            | Responsibility                                                                                                 |
-| -------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Adapters             | Translate HTTP to operations. Both are built from one list, so a new operation needs no route written by hand. |
-| Operations           | Validate input (zod) and answer `{ ok, value }` or `{ ok: false, error: { code, … } }`.                        |
-| Order pipelines      | Quote, create, pay, refund, expire. Each is one database transaction.                                          |
-| PostgreSQL           | The only source of truth, and the queue for background work.                                                   |
-| Expiry worker        | Expires unpaid orders past their deadline and releases their stock and coupon.                                 |
-| Email worker         | Sends unsent emails and retries each until it is sent, the wait doubling up to 10 minutes.                     |
-| Payment retry worker | Re-sends payment calls that got no clear answer, with their original key, until the provider gives one.        |
+| Component                              | Responsibility                                                                                                  |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Adapters                               | Translate HTTP to operations. Both are built from one list, so a new operation needs no route written by hand.  |
+| Operations                             | Validate input (zod) and answer `{ ok, value }` or `{ ok: false, error: { code, … } }`.                         |
+| Order pipelines                        | Quote, create, pay, refund, expire. Each is one database transaction.                                           |
+| PostgreSQL                             | The only source of truth, and the message queue: unsent confirmation emails and pending payment calls are rows. |
+| Expiry job (scheduled)                 | Expires unpaid orders past their deadline and releases their stock and coupon.                                  |
+| Order confirmation worker (background) | Sends unsent confirmation emails and retries each until it is sent, the wait doubling up to 10 minutes.         |
+| Payment retry job (scheduled)          | Re-sends payment calls that got no clear answer, with their original key, until the provider gives one.         |
 
 |                                             | Locally                              | In production                                 |
 | ------------------------------------------- | ------------------------------------ | --------------------------------------------- |
